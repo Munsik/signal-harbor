@@ -32,7 +32,7 @@ const quizzes=[
  ['Every primary is assigned, but one requested replica is missing. What is the health status?',['Yellow','Red'],0,'Red means a primary is unassigned. Yellow means missing replicas only.'],
  ['A shard plan worked well in testing. Will it scale the same way in production?',['Yes','No'],1,'A strategy that works in one environment may not scale in another. Benchmark with production data.'],
  ['What operation makes indexed changes visible to search?',['Refresh','Snapshot'],0,'Snapshots back up data. Refresh opens new segments for search.'],
- ['For a new archive workload, how should you choose a refresh interval?',['Always pick 1s','Measure speed and search visibility'],1,'Test the workload against its freshness target before choosing an interval.']
+ ['New archive data can take 30 seconds to show up in search. Which setting may speed up indexing?',['Refresh after every write','A longer refresh interval, like 30s'],1,'Fewer refreshes leave more resources for indexing. New documents take longer to appear in search.']
 ]
 missions[0].tip='Drag a component to an island or tap a card to fill the gold site. Watch the counters change.'
 missions[1].tip='Fill the policy site. Enrollment is simulated. Watch the check-ins and event counts separately.'

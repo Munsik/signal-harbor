@@ -7,7 +7,7 @@ const island=[
  ['Frost Vault','Index','Elasticsearch','Crack the ice locks','Rotate the vault dials to give four fields the right capabilities. Index all nine readings.','One JSON record becomes one document. An index holds documents. A mapping defines how each field is indexed and searched.','Dates support time windows. Use integer for whole degrees, keyword for exact groups and text for the message body.','A mapping is the field schema. The vault uses a preflight check before creating the index, so you can safely correct a choice.','reference/elasticsearch/mapping-reference/field-data-types','Which field lets us group readings by the full station name?',['A text description','A date field','A keyword field'],2],
  ['Star Dome','Explore','Kibana Discover','Track the heat','Use ES|QL to isolate dangerous heat readings. Send a cooling crew to the ridge with the most alerts.','Kibana is the interface. Elasticsearch executes the query. In Discover, FROM chooses data, WHERE filters rows and STATS groups the survivors.','Use temp_c >= 70. Count events by zone, then select the tallest bar’s ridge.','WHERE runs before STATS here. Only readings of 70°C or higher count. Discover lets you explore the result without changing the source.','explore-analyze/discover','You narrow the time range in Discover. What changes?',['The results on screen','The stored documents','The Agent policy'],0],
  ['Echo Dunes','Manage','Fleet Server','Repair the relay','Rewire the relay station and test an outage. Keep readings moving while the policy link is down.','Agents check in with Fleet Server for policies. Their collected events use the configured output. This site sends data directly to Elasticsearch.','Pair the data port with Elasticsearch and the management port with Fleet Server. Disconnect management, test both paths and reconnect.','A running agent can continue sending data with its current configuration while Fleet Server is unavailable, if the data path stays healthy. New policy updates wait.','reference/fleet/fleet-server','Logs are coming in, but the new policy hasn’t arrived. Which connection would you check first?',['The dashboard','Agent to Fleet Server','The message analyzer'],1],
- ['Beacon Bay','Harbor','Harbor arcade','Return to the harbor','Answer the distress call. Save crews across nine seas, from Glacier Sound to Crown Strait.','Nine rescue courses, nine original academy missions and Storm Run.']
+ ['Beacon Bay','Harbor','Harbor arcade','Return to the harbor','Answer the distress call. Save crews across nine seas, from Glacier Sound to Crown Strait.','Nine rescue courses, nine original academy domeMissions and Storm Run.']
 ];
 if(ko)localIsles(island,fieldVoice)
 const slug=['pine','ember','frost','star','echo','harbor','blackout','rush'];
@@ -45,7 +45,7 @@ function music(){
 setInterval(music,75);
 const hideModal=()=>{if(dlg.open)dlg.close()};
 function cleanup(){
- cancelAnimationFrame(raf);clearTimeout(pending);haltGuide();speech?.pause();keys={};hideModal();pauseWave();if(window.atSea)leaveSea()
+ cancelAnimationFrame(raf);clearTimeout(pending);clearInterval(clockTimer);haltGuide();speech?.pause();keys={};hideModal();pauseWave();if(window.atSea)leaveSea()
 }
 function legacy(what){
  cleanup();page='legacy';root.hidden=true;document.body.className='';history.replaceState(null,'','#harbor');
@@ -132,8 +132,8 @@ function process(doc,order=[0,1,2]){
  }
  return d
 }
-function enter(i){
- cleanup();page='field';current=i;history.replaceState(null,'','#'+slug[i]);state={mistakes:0,finished:false};
+function enter(i,lv){
+ cleanup();page='field';current=i;history.replaceState(null,'','#'+slug[i]);state={mistakes:0,hints:0,finished:false,level:Math.max(1,Math.min(levelOf(i),lv||levelOf(i)))};
  state.visit=read('isleVisit'+i,99999)
  save('isleVisit'+i,state.visit+1)
  if((i===3||i===0)&&state.visit>0){
@@ -149,7 +149,7 @@ function enter(i){
  <div id="coach" class="noteBox" role="status"></div>
  <div class="qrow">${B(svg('bulb')+'Hint','hint')}${B(svg('reset')+'Reset','reset')}</div><div class="qrow">${docs(i)}${B(T('Trace an event','이벤트 추적'),'trace','minimal')}</div>
  </div></div></div>`);
- chime('launch');hear(i);[forest,factory,vault,dome,relay][i]();
+ chime('launch');hear(i);[forest,factory,vault,dome,relay][i]();startClock()
 }
 function vista(i,content=''){
  return '<div class="illustration" style="'+scenePos(i)+'">'+content+'</div>'
@@ -157,38 +157,93 @@ function vista(i,content=''){
 const local='<div class="smallOnly" id="localMsg"></div>';
 function win(proof){
  if(state.finished)return;state.finished=true;
- cancelAnimationFrame(raf);chime('won');hear(5+current);
- const before=career(),fresh=!(completed>>current&1),m=island[current];completed|=1<<current;save('fieldDone',completed);
- $('academy').querySelector('.qstamp b').textContent=score()+' XP'
- const rank=career()
- info(stageName(current)+T(' cleared!',' 완료!'),`<div class="qrow"><div class="golden" style="font:bold 23px monospace">${fresh?'+100 XP':'✓ Replay complete'}</div>${icon(7,39)}</div>
- <div class="crest">${ribbons[current]} · ${rank.level>before.level?'Promoted to ':''}${rank.title} · ${rank.clears}/15</div>
- <p><b>${proof}</b></p><p>${m[7]}</p><div class="summaryBox">${fieldVoice[current+5]}</div>
- <div class="label">Bonus check · ${stars>>current&1?'★ Earned':'+25 XP'}</div><b>${m[9]}</b>
- ${shuffle([0,1,2]).map(j=>B(m[10][j],'quiz:'+j,'qp answer')).join('')}<div id="qfeedback" role="status"></div>
- <div class="quizrow">${B(T('Route','항로'),'map','qp')}${B(rank.won?T('Captain rewards','최종 보상'):T('Next stage','다음 스테이지'),'next','qp hot')}</div>${docs(current)}`);
- burst(50,5,true);
- $('station').innerHTML=vista(current)+`<div class="workpad"><h2>Mission complete</h2><p>${proof}</p><p>${m[7]}</p>${B('Review & continue','review','hot')}</div>`;
+ cancelAnimationFrame(raf);clearInterval(clockTimer);chime('won');hear(5+current);
+ const s=state,lv=s.level,secs=Math.max(1,Math.round(s.elapsed||0)),clean=!s.mistakes&&!s.hints,fast=secs<=par[current][lv-1],got=1+clean+fast;
+ const before=career(),fresh=!(completed>>current&1);completed|=1<<current;save('fieldDone',completed);
+ const oldStars=bestStars(current,lv),oldTime=read('isleTime'+current+'_'+lv,9999);
+ if(got>oldStars)save('isleBest'+current+'_'+lv,got);
+ const record=!!oldTime&&secs<oldTime;if(!oldTime||record)save('isleTime'+current+'_'+lv,secs);
+ let opened=0;if(lv===levelOf(current)&&lv<3){save('isleClears'+current,lv);opened=lv+1}
+ s.report={proof,fresh,before,got,secs,clean,fast,record,opened,lv,best:Math.max(got,oldStars),bestTime:record||!oldTime?secs:oldTime};
+ $('academy').querySelector('.qstamp b').textContent=score()+' XP';
+ showWin();burst(50,5,true);
+ if(opened)celebrate(T('Level '+opened+' unlocked on '+island[current][0],island[current][0]+' Lv '+opened+' 열림'),'wave');
+ else if(lv===3&&got===3&&oldStars<3)celebrate(T(island[current][0]+' mastered','★★★ '+island[current][0]+' 정복'));
+ if(record)celebrate(T('New best time · ','최고 기록 · ')+clockText(secs),'streak');
+ $('station').innerHTML=vista(current)+`<div class="workpad"><h2>${T('Mission complete','임무 완료')}</h2><div class="starRow big">${starLine(got)}</div><p>${proof}</p>${B(T('Review & continue','결과 보고 계속하기'),'review','hot')}${lv<levelOf(current)?B(T('Play Lv ','Lv ')+(lv+1)+T('',' 도전'),'lv:'+(lv+1),'qp'):B(T('Play again','다시 하기'),'reset','qp')}</div>`;
  state.proof=proof;
 }
+function showWin(){
+ const r=state.report,m=island[current],rank=career(),qz=isleQuiz[current][r.lv-1],order=shuffle([0,1,2]);
+ state.quiz=qz;
+ info(stageName(current)+T(' cleared!',' 완료!'),`<div class="qrow"><div class="golden" style="font:bold 23px monospace">${r.fresh?'+100 XP':'✓ '+T('Replay complete','다시 하기 완료')}</div>${icon(7,39)}</div>
+ <div class="crest">${ribbons[current]} · ${rank.level>r.before.level?T('Promoted to ','승진 · '):''}${rank.title} · ${rank.clears}/15</div>
+ <div class="starCard"><div class="starRow big">${starLine(r.got)}</div><ul class="starWhy"><li class="ok">★ ${T('Cleared Lv ','Lv ')+r.lv+T('',' 완료')}</li><li class="${r.clean?'ok':''}">${r.clean?'★':'☆'} ${T('No mistakes or hints','실수·힌트 없이')}</li><li class="${r.fast?'ok':''}">${r.fast?'★':'☆'} ${T('Under ','')}${clockText(par[current][r.lv-1])}${T('',' 안에')} · ${clockText(r.secs)}</li></ul>
+ <small class="little">${T('Best on Lv ','Lv ')+r.lv+T(': ',' 최고: ')+starLine(r.best)+' · '+clockText(r.bestTime)}${r.opened?' · '+T('Lv '+r.opened+' is open','Lv '+r.opened+' 열림'):''}</small></div>
+ <p><b>${r.proof}</b></p><p>${m[7]}</p><div class="summaryBox">${fieldVoice[current+5]}</div>
+ <div class="label">${T('Bonus check · ','보너스 문제 · ')}${stars>>current&1?'★ '+T('Earned','획득'):'+25 XP'}</div><b>${qz[0]}</b>
+ ${order.map(j=>B(qz[1][j],'quiz:'+j,'qp answer')).join('')}<div id="qfeedback" role="status"></div>
+ <div class="quizrow">${B(T('Route','항로'),'map','qp')}${r.lv<levelOf(current)?B('Lv '+(r.lv+1),'lv:'+(r.lv+1),'qp'):''}${B(rank.won?T('Captain rewards','최종 보상'):T('Next stage','다음 스테이지'),'next','qp hot')}</div>${docs(current)}`);
+}
 function quiz(i,btn){
- let m=island[current],ok=m[11]===i;btn.classList.add(ok?'hit':'miss');
- if(!ok){$('qfeedback').textContent=T('Try again. ','다시 시도하세요. ')+m[5];chime('warn');return}
+ const qz=state.quiz;if(!qz)return;let ok=i===0;btn.classList.add(ok?'hit':'miss');
+ if(!ok){$('qfeedback').textContent=T('Not quite. Try another answer.','아쉬워요. 다른 답을 골라 보세요.');chime('warn');btn.disabled=true;return}
  let fresh=!(stars>>current&1);stars|=1<<current;save('fieldStars',stars);root.querySelector('.qstamp b').textContent=score()+' XP';
- $('qfeedback').textContent=fresh?'★ Correct! +25 XP':'★ Correct! Star already collected.';
- $('qfeedback').insertAdjacentHTML('afterend',proofBox(sideProof.island[current][1],'https://www.elastic.co/docs/'+sideProof.island[current][0]));
+ $('qfeedback').textContent=fresh?'★ '+T('Correct! +25 XP','정답! +25 XP'):'★ '+T('Correct! Star already collected.','정답! 별은 이미 모았어요.');
+ $('qfeedback').insertAdjacentHTML('afterend',proofBox(qz[3],'https://www.elastic.co/docs/'+qz[2]));
  dlg.querySelectorAll('.answer').forEach(b=>b.disabled=true);chime('cell')
 }
+// Each island has three levels. A clear opens the next one, and every level keeps its own stars and best time.
+const par=[[50,60,70],[45,70,95],[40,60,75],[45,65,75],[40,60,80]]
+const levelOf=i=>Math.min(3,1+read('isleClears'+i,9))
+const bestStars=(i,lv)=>read('isleBest'+i+'_'+lv,3)
+const starLine=n=>'★'.repeat(n)+'☆'.repeat(3-n)
+const clockText=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')
+let clockTimer=0
+function startClock(){
+ clearInterval(clockTimer);let s=state,last=performance.now();s.elapsed=0
+ clockTimer=setInterval(()=>{
+  let now=performance.now();if(state!==s||s.finished){clearInterval(clockTimer);return}
+  if(!dlg.open&&!document.hidden)s.elapsed+=(now-last)/1000;last=now
+  let el=$('isleClock');if(el){let p=par[current][s.level-1];el.textContent='⏱ '+clockText(s.elapsed)+' / ★ '+clockText(p);el.classList.toggle('over',s.elapsed>p)}
+ },250)
+}
+function goalCard(goal,steps){
+ const lv=state.level,open=levelOf(current)
+ return `<div class="goalCard"><div class="qrow"><b class="label">${T('Goal','목표')}</b><span class="lvRow">${[1,2,3].map(n=>B('Lv '+n+(bestStars(current,n)?' '+'★'.repeat(bestStars(current,n)):''),'lv:'+n,'lvChip'+(n===lv?' on':''),n>open?'disabled title="'+T('Clear the level before it','이전 레벨을 먼저 깨세요')+'"':'')).join('')}</span><span id="isleClock" class="isleClock"></span></div>
+ <p class="goalText">${goal}</p><ol class="howto">${steps.map(s=>'<li>'+s+'</li>').join('')}</ol></div>`
+}
+function nextHint(list){
+ const s=state;s.hints=(s.hints||0)+1;let n=Math.min(list.length-1,s.hintAt||0);s.hintAt=n+1
+ tip('💡 '+list[n]);$('coach').classList.add('hinted')
+}
+
+// Pine Ridge: fly to each tower before the storm and point the log input at the right files.
+const listing=['ridge','north','east']
+function towerTask(i){
+ const s=state,dir=listing[(i+s.visit)%3],day=1+(i+s.visit)%27,d1='weather-06'+String(day).padStart(2,'0')+'.log',d2='weather-06'+String(day+1).padStart(2,'0')+'.log'
+ if(s.level===1){
+  const file=['weather.log','sensors.log','ridge.log'][(i+s.visit)%3],other=['access.log','weather.log','sensors.log'][(i+s.visit)%3]
+  return {ask:T('Which file holds the weather readings?','기상 관측값이 들어 있는 파일은?'),
+   view:shuffle([file.padEnd(14)+samples()[3*i].message,other.padEnd(14)+['GET /status 200','INFO file rotated','Camera heartbeat'][i],'cpu.json      system.cpu.total.pct 0.24']).join('\n'),
+   opts:[file,'cpu.json',other],why:[0,T('cpu.json holds host metrics. Outside temperature is in a log line with a zone, degrees and HOT or OK.','cpu.json은 호스트 메트릭이에요. 바깥 기온은 구역, 온도, HOT/OK가 함께 적힌 로그 줄에 있어요.'),T('Check the sample line, not the file name.','파일 이름 말고 샘플 줄을 보세요.')]}
+ }
+ const files=s.level===2?[d1,d2,'cpu.json','rotate.conf']:[d1,d2,'weather-notes.txt','debug.log','cpu.json']
+ const opts=s.level===2?['/var/log/'+dir+'/weather-*.log','/var/log/'+dir+'/*.json','/var/log/'+dir+'/'+d1]:['/var/log/'+dir+'/weather-*.log','/var/log/'+dir+'/*.log','/var/log/'+dir+'/weather-*']
+ const why=s.level===2?[0,T('*.json only matches cpu.json, the host metrics.','*.json은 호스트 메트릭인 cpu.json만 읽어요.'),T('One exact file misses '+d2+'. A new file appears every day.','파일 하나만 지정하면 '+d2+'를 놓쳐요. 파일은 매일 새로 생겨요.')]:[0,T('*.log also reads debug.log.','*.log는 debug.log까지 읽어요.'),T('weather-* also reads weather-notes.txt, which isn’t a log.','weather-*는 로그가 아닌 weather-notes.txt까지 읽어요.')]
+ return {ask:T('Pick the paths pattern for the log input. Read every new weather file and nothing else.','로그 입력의 paths 패턴을 고르세요. 매일 생기는 기상 로그만 빠짐없이 읽어야 해요.'),
+  view:'$ ls /var/log/'+dir+'\n'+files.join('   '),opts,why}
+}
 function forest(){
- const f=state;
- Object.assign(f,{x:49,y:79,tx:49,ty:79,found:[],near:-1,charge:100,clock:0});
- f.spots=[[16,39],[82,38],[46,59]];
- if(f.visit){f.spots=shuffle([[19,26+Math.random()*32],[81,30+Math.random()*32],[49,29+Math.random()*19]])}
+ const f=state,lv=f.level;
+ Object.assign(f,{x:49,y:79,tx:49,ty:79,found:[],near:-1,charge:100,clock:0,storm:[85,70,60][lv-1],orbs:lv+1,speed:[1,1.3,1.6][lv-1]});
+ f.spots=f.visit?shuffle([[19,26+Math.random()*32],[81,30+Math.random()*32],[49,29+Math.random()*19]]):[[16,39],[82,38],[46,59]];
  $('station').innerHTML=`<div class="flightdeck" id="sky"><canvas width="760" height="472" id="flight"></canvas>
  ${f.spots.map(([x,y],i)=>B(towerName(i)+'<small>OFFLINE</small>','fly:'+i,'beacon','style="--x:'+x+'%;--y:'+y+'%" id="tower'+i+'"')).join('')}
- <div class="drone" id="pilot">${pip()}</div><div class="dockHud"><span id="charge"></span><span id="haul">0 / 9 events</span></div></div>
- <div class="workpad"><div id="dock"><b>Tap a tower to send Pip over.</b> Try the arrow keys or tap the sky. Avoid the electric orbs.</div>${local}</div>`;
- tip('Fly close to a tower to configure the Agent. Each tower has three weather records.');meter(0,3,'0 / 3 towers reporting');
+ <div class="drone" id="pilot">${pip()}</div><div class="dockHud"><span id="charge"></span><span id="haul">0 / 9 events</span><span id="stormEta" class="stormEta"></span></div><i id="stormFront" class="stormFront"></i></div>
+ <div class="workpad">${goalCard(T('Connect all three towers before the storm reaches the ridge.','폭풍이 오기 전에 관측탑 세 곳을 모두 연결하세요.'),[T('Tap a tower or use the arrow keys to fly','관측탑을 누르거나 방향키로 날아가요'),lv===1?T('Pick the file with the weather lines','기상 로그가 든 파일을 골라요'):T('Pick the paths pattern for the log input','로그 입력의 paths 패턴을 골라요'),T('Dodge the ⚡ orbs. The storm bar is your clock.','⚡ 구슬을 피하세요. 폭풍 게이지가 남은 시간이에요.')])}
+ <div id="dock" class="dockCard"></div>${local}</div>`;
+ tip(T('Fly to any tower. Each one sends three weather records once its input is right.','아무 관측탑으로 날아가요. 입력을 맞게 설정하면 탑마다 기록 3건이 들어와요.'));meter(0,3,'0 / 3 towers reporting');dock();
  const sky=$('sky'),canvas=$('flight'),c=canvas.getContext('2d');
  canvas.onpointerdown=e=>{let r=sky.getBoundingClientRect();f.tx=(e.clientX-r.left)*100/r.width;f.ty=(e.clientY-r.top)*100/r.height};
  let last=performance.now();
@@ -204,18 +259,23 @@ function forest(){
   if(d>.1){let step=Math.min(1,dt*41/d);f.x+=dx*step;f.y+=dy*step}
   $('pilot').style.cssText='left:'+f.x+'%;top:'+f.y+'%';
   c.clearRect(0,0,760,472);
-  if(d>1){
-   c.beginPath();c.moveTo(f.x*7.6,f.y*4.72);c.lineTo(f.tx*7.6,f.ty*4.72);c.lineWidth=3;c.strokeStyle='#fff9a2';c.setLineDash([6,6]);c.stroke()
-  }
-  for(let j=0;j<2;j++){
-   let x=30+j*34+Math.cos(f.clock*1.2+j)*4,y=56+24*Math.sin(f.clock*1.65+j);
+  if(d>1){c.beginPath();c.moveTo(f.x*7.6,f.y*4.72);c.lineTo(f.tx*7.6,f.ty*4.72);c.lineWidth=3;c.strokeStyle='#fff9a2';c.setLineDash([6,6]);c.stroke()}
+  for(let j=0;j<f.orbs;j++){
+   let t=f.clock*f.speed,x=22+j*(56/Math.max(1,f.orbs-1))+Math.cos(t*1.2+j*1.7)*6,y=54+26*Math.sin(t*1.65+j*2.1);
    c.save();c.translate(x*7.6,y*4.72);c.shadowBlur=15;c.shadowColor='#fa4f77';c.fillStyle='#8e1841';c.beginPath();c.arc(0,0,17+Math.sin(f.clock*9)*2,0,Math.PI*2);c.fill();c.font='bold 21px sans-serif';c.fillStyle='#ffe577';c.fillText('⚡',-11,8);c.restore();
-   if(Math.hypot(f.x-x,(f.y-y)*.62)<4&&d>1&&f.clock>(f.shield||0)){
-    f.shield=f.clock+1.2;f.charge-=25;chime('hit');$('pilot').style.filter='brightness(2.3)';
-    if(f.charge<=0){Object.assign(f,{x:49,y:79,tx:49,ty:79,charge:100});tip('Emergency recharge! Your connected towers are still online.',true)}
+   if(Math.hypot(f.x-x,(f.y-y)*.62)<4&&f.clock>(f.shield||0)){
+    f.shield=f.clock+1.2;f.charge-=25;chime('hit');$('pilot').classList.add('zap');setTimeout(()=>$('pilot')?.classList.remove('zap'),400);
+    if(f.charge<=0){Object.assign(f,{x:49,y:79,tx:49,ty:79,charge:100});tip(T('Battery empty. Pip is back at the launch pad. Connected towers stay online.','배터리가 떨어져서 Pip이 출발점으로 돌아왔어요. 연결한 관측탑은 그대로예요.'),true)}
    }
   }
-  $('charge').textContent='⚡ '+f.charge+'%';
+  const left=Math.max(0,f.storm-f.clock);
+  $('charge').textContent='⚡ '+f.charge+'%';$('stormEta').textContent='🌩 '+clockText(left);$('stormEta').classList.toggle('near',left<15);
+  $('stormFront').style.width=Math.min(100,100*f.clock/f.storm)+'%';
+  if(left<=0){
+   const lost=f.found.pop();f.clock=f.storm*.45;chime('warn');
+   if(lost!=null){$('tower'+lost).classList.remove('done');$('tower'+lost).innerHTML=towerName(lost)+'<small>OFFLINE</small>';$('haul').textContent=f.found.length*3+' / 9 events';meter(f.found.length,3,f.found.length+' / 3 towers reporting')}
+   tip(lost!=null?T('The storm knocked '+towerName(lost)+' offline. Reconnect it.','폭풍에 '+towerName(lost)+' 관측탑이 끊겼어요. 다시 연결하세요.'):T('The storm passed over. Hurry before the next one.','폭풍이 지나갔어요. 다음 폭풍 전에 서두르세요.'),true);dock()
+  }
   let n=f.spots.findIndex(([x,y])=>Math.hypot(x-f.x,(y-f.y)*.62)<6);
   if(n!==f.near){f.near=n;dock()}
  }
@@ -223,141 +283,294 @@ function forest(){
 }
 function dock(){
  const f=state,i=f.near;
- if(i<0){$('dock').innerHTML='Fly to any offline tower. Use arrow keys or tap a destination.';return}
- let m=samples().slice(3*i,3*i+3);
- if(f.found.includes(i)){$('dock').innerHTML='<b class="aqua">'+towerName(i)+' · 3 events shipped</b><pre class="terminal">'+m.map(r=>r.message).join('\n')+'</pre>Choose another tower.';return}
- const file=['weather.log','sensors.log','ridge.log'][(i+f.visit)%3];
- const distractor=['access.log','weather.log','sensors.log'][(i+f.visit)%3];
- const opts=shuffle([file,'CPU metrics',distractor]);
- const rows=shuffle([file.padEnd(14)+m[0].message, distractor.padEnd(14)+['GET /status 200','INFO file rotated','Camera heartbeat'][i],'CPU metrics   system.cpu.total.pct  0.24']);
- $('dock').innerHTML=`<div class="silo pop"><b>${towerName(i)} · Which file contains the weather readings?</b><pre class="terminal">${rows.join('\n')}</pre><div class="lineup wrap">${opts.map(s=>B(s,'input:'+[file,'CPU metrics',distractor].indexOf(s))).join('')}</div></div>`;chime('move')
+ if(i<0){$('dock').innerHTML='<b>'+T('Fly to an offline tower.','꺼진 관측탑으로 날아가세요.')+'</b>';return}
+ if(f.found.includes(i)){$('dock').innerHTML='<b class="aqua">'+towerName(i)+T(' · 3 events shipped',' · 이벤트 3건 전송')+'</b><pre class="terminal">'+samples().slice(3*i,3*i+3).map(r=>r.message).join('\n')+'</pre>';return}
+ const t=towerTask(i);f.task=t;f.order=shuffle([0,1,2]);
+ $('dock').innerHTML=`<div class="silo pop"><b>${towerName(i)} · ${t.ask}</b><pre class="terminal">${t.view}</pre><div class="lineup wrap">${f.order.map(k=>B(t.opts[k],'input:'+k,'mono')).join('')}</div></div>`
 }
 function capture(n){
- const f=state,i=f.near;if(i<0||f.found.includes(i))return;
- if(n!==0){tip(n===1?'CPU is a host metric. The temperature is in a log file.':'Check the sample, not the file name. Find the line with a zone, degrees and HOT or OK.',true);return}
+ const f=state,i=f.near;if(i<0||f.found.includes(i)||!f.task)return;
+ if(n!==0){tip(f.task.why[n],true);return}
  f.found.push(i);chime('cell');$('tower'+i).classList.add('done');$('tower'+i).innerHTML=towerName(i)+'<small>✓ ONLINE</small>';
  let num=f.found.length;$('haul').textContent=num*3+' / 9 events';meter(num,3,num+' / 3 towers reporting');
- dock();tip(T('Each log line becomes an event. Here’s one from this tower. ','로그 한 줄이 이벤트 하나가 돼요. 방금 받은 기록을 볼까요? ')+samples()[i*3].message);
+ dock();tip(T('Each log line becomes an event. Here’s one from this tower: ','로그 한 줄이 이벤트 하나가 돼요. 방금 받은 기록: ')+samples()[i*3].message);
  if(num===3)win(T('Three agents collected nine weather readings.','Agent 세 개가 관측 기록 9건을 수집했어요.'))
 }
-const ops=['dissect','convert','lowercase'];
+
+// Ember Works: install the processors that turn each raw line into the target document.
+const procs={
+ dis1:['dissect','message → %{zone} %{temp_c} %{status}',['message'],d=>{let p=d.message.split(' ');[d.zone,d.temp_c,d.status]=p}],
+ dis2:['dissect','message → %{zone}|%{temp_c}|%{status}|%{time}',['message'],d=>{[d.zone,d.temp_c,d.status,d.time]=d.message.split('|')}],
+ dis3:['dissect','message → Zone=%{zone} t=%{t} st=%{status} dbg=%{dbg}',['message'],d=>{let m=d.message.match(/^Zone=(\S+) t=(\S+) st=(\S+) dbg=(\S+)$/);[,d.zone,d.t,d.status,d.dbg]=m}],
+ conv:['convert','temp_c → integer',['temp_c'],d=>{d.temp_c=parseInt(d.temp_c,10)}],
+ low:['lowercase','zone',['zone'],d=>{d.zone=d.zone.toLowerCase()}],
+ date:['date','time → @timestamp',['time'],d=>{d['@timestamp']=d.time.replace(' ','T')+':00.000Z'}],
+ ren:['rename','t → temp_c',['t'],d=>{d.temp_c=d.t;delete d.t}],
+ rem:['remove','dbg',['dbg'],d=>{delete d.dbg}],
+ set:['set','env = prod',[],d=>{d.env='prod'}]
+}
+const recipes=[[['dis1','conv','low'],['ren','rem']],[['dis2','conv','low','date'],['set','rem']],[['dis3','ren','conv','low','rem'],['set','date']]]
+function rawLine(k){
+ const r=samples()[k],[z,t,st]=r.message.split(' '),time=r['@timestamp'].slice(0,16).replace('T',' ');
+ if(state.level===1)return r;
+ if(state.level===2)return {message:z.toUpperCase()+'|'+t+'|'+st+'|'+time};
+ return {message:'Zone='+z+' t='+t+' st='+st+' dbg='+(4096+k*397).toString(16)}
+}
+function pipe(doc,order){
+ let d=JSON.parse(JSON.stringify(doc));
+ for(let n=0;n<order.length;n++){const [name,,need,run]=procs[order[n]];const miss=need.find(k=>!(k in d));if(miss)return {fail:n,miss,d};run(d)}
+ return {d}
+}
+const goalDoc=k=>pipe(rawLine(k),recipes[state.level-1][0]).d
 function factory(){
- state.order=[];state.samp=state.visit%9;
- $('station').innerHTML=vista(1,'<div class="belt"></div><div class="crate" id="crate">{ }</div>')+`<div class="workpad"><div class="qrow"><b>Incoming message</b>${B('Next sample','sample','minimal')}</div>
- <pre class="terminal" id="raw"></pre><b>Install three processors in order</b><div class="machine">${(state.visit?shuffle([0,1,2]):[1,2,0]).map(i=>B(ops[i]+'<small>'+['split message','temp_c → int','zone → abc'][i]+'</small>','part:'+i,'','draggable="true"')).join('')}</div><div class="sorter" id="belt"></div>
- <div id="preview" class="terminal"></div>${local}${B(svg('play')+'Run pipeline','process','hot full','id="process"')}</div>`;
+ const s=state,[need,decoy]=recipes[s.level-1];s.order=[];s.samp=s.visit%9;s.palette=s.visit||s.level>1?shuffle([...need,...decoy]):['conv','low','ren','dis1','rem'];
+ $('station').innerHTML=vista(1,'<div class="belt"></div><div class="crate" id="crate">{ }</div>')+`<div class="workpad">${goalCard(T('Turn the raw line into the target document. Every field must match, and nothing extra.','원본 로그를 목표 문서로 바꾸세요. 필드가 모두 같아야 하고 남는 필드도 없어야 해요.'),[T('Compare the raw line with the target','원본과 목표 문서를 비교해요'),T('Tap processors in the order they should run','실행할 순서대로 프로세서를 눌러요'),T('Run the line. A failed step shows which field is missing.','라인을 돌려요. 실패하면 어떤 필드가 없는지 알려 줘요.')])}
+ <div class="flowPair"><div><div class="qrow"><b class="label">${T('Raw line','원본')}</b>${B(T('Next sample','다음 샘플'),'sample','minimal')}</div><pre class="terminal" id="raw"></pre></div><div><b class="label">${T('Target document','목표 문서')}</b><pre class="terminal target" id="goalDoc"></pre></div></div>
+ <div><b class="label">${T('Processor rack','프로세서 선반')}</b><div class="machine rack">${s.palette.map(k=>B(procs[k][0]+'<small>'+procs[k][1]+'</small>','part:'+k,'','draggable="true"')).join('')}</div></div>
+ <div><b class="label">${T('Your pipeline','내 파이프라인')}</b><div id="belt" class="pipeRow"></div></div>
+ <pre id="preview" class="terminal"></pre>${local}${B(svg('play')+T('Run pipeline','파이프라인 실행'),'process','hot full','id="process"')}</div>`;
  for(let el of root.querySelectorAll('[draggable]'))el.ondragstart=e=>e.dataTransfer.setData('text/plain',el.dataset.a);
- $('belt').ondragover=e=>e.preventDefault();$('belt').ondrop=e=>{e.preventDefault();let v=e.dataTransfer.getData('text/plain');if(/^part:[012]$/.test(v))part(+v.slice(-1))};
- tip('Tap processors or drag them onto the line. Tap an installed processor to remove it. Aim for a lowercase zone and a numeric temp_c.');
+ $('belt').ondragover=e=>e.preventDefault();$('belt').ondrop=e=>{e.preventDefault();let v=e.dataTransfer.getData('text/plain');if(/^part:\w+$/.test(v))part(v.slice(5))};
+ tip(T('Read both boxes first. Which fields does the target have that the raw line doesn’t?','먼저 두 상자를 비교해 보세요. 목표 문서에는 있고 원본에는 없는 필드가 뭘까요?'));
  belt()
 }
+function show(d){return JSON.stringify(d,null,1).replace(/\n\s*/g,' ')}
 function belt(){
- let s=state,raw=samples()[s.samp];$('raw').textContent=raw.message;
- $('belt').innerHTML=[0,1,2].map(i=>B('0'+(i+1)+'<span>'+(ops[s.order[i]]||'Empty')+'</span>','remove:'+i,'slot '+(ops[s.order[i]]?'filled':''),'id="slot'+i+'" '+(s.order.length<=i?'disabled':''))).join('');
- root.querySelectorAll('.machine button').forEach(el=>el.disabled=s.order.includes(+el.dataset.a.slice(-1)));
- let doc=process(raw,s.order);$('preview').textContent=doc?JSON.stringify(doc):T('A field is missing. Which processor creates it?','필드가 없어요. 어떤 프로세서가 이 필드를 만드는지 확인하세요.');
- $('process').disabled=s.order.length!==3;meter(s.order.length,3,s.order.length+' / 3 processors installed')
+ let s=state,raw=rawLine(s.samp);$('raw').textContent=raw.message;$('goalDoc').textContent=show(goalDoc(s.samp));
+ $('belt').innerHTML=s.order.length?s.order.map((k,i)=>B('0'+(i+1)+' '+procs[k][0]+'<small>'+procs[k][1]+'</small>','remove:'+i,'slot filled','id="slot'+i+'"')).join('<span class="arrowR">→</span>'):'<span class="little">'+T('Empty. Tap a processor above.','비어 있어요. 위에서 프로세서를 누르세요.')+'</span>';
+ root.querySelectorAll('.rack button').forEach(el=>el.disabled=s.order.includes(el.dataset.a.slice(5)));
+ let out=pipe(raw,s.order);
+ $('preview').textContent=out.fail!=null?T('Step '+(out.fail+1)+' · '+procs[s.order[out.fail]][0]+' needs '+out.miss+', but it doesn’t exist yet.',(out.fail+1)+'단계 · '+procs[s.order[out.fail]][0]+'에 필요한 '+out.miss+' 필드가 아직 없어요.'):show(out.d);
+ $('preview').classList.toggle('bad',out.fail!=null);
+ $('process').disabled=!s.order.length;meter(s.order.length,recipes[s.level-1][0].length,s.order.length+' / '+recipes[s.level-1][0].length+' processors')
 }
-function part(i){if(state.busy||state.order.includes(i))return;state.order.push(i);chime('move');belt()}
+function part(k){if(state.busy||!procs[k]||state.order.includes(k)||!state.palette.includes(k))return;state.order.push(k);chime('move');belt()}
+function diff(got,want){
+ for(const k of Object.keys(got))if(!(k in want))return T('The target has no '+k+' field. Remove the processor that adds it, or add one that drops it.','목표 문서에는 '+k+' 필드가 없어요. 이 필드를 만드는 프로세서를 빼거나 지우는 프로세서를 넣으세요.');
+ for(const k of Object.keys(want)){
+  if(!(k in got))return T(k+' is still missing.',k+' 필드가 아직 없어요.');
+  if(got[k]!==want[k])return typeof want[k]!==typeof got[k]?T(k+' is a '+typeof got[k]+'. The target needs a '+typeof want[k]+'.',k+'의 타입이 '+typeof got[k]+'예요. 목표는 '+typeof want[k]+'예요.'):T(k+' is “'+got[k]+'”. The target says “'+want[k]+'”.',k+' 값이 “'+got[k]+'”예요. 목표는 “'+want[k]+'”예요.')
+ }
+ return ''
+}
 function runLine(){
- const s=state;if(s.busy||s.order.length!==3)return;s.busy=true;
- $('process').disabled=true;
+ const s=state;if(s.busy||!s.order.length)return;s.busy=true;$('process').disabled=true;
  let step=0;
  function next(){
   if(state!==s)return;
-  if(step===3){win(T('All nine temperatures are now integers.','기온 9개를 모두 정수로 변환했어요.'));return}
-  let batch=samples().map(row=>process(row,s.order.slice(0,step+1)));let d=batch[s.samp];
-  $('slot'+step).classList.add('live');$('crate').style.left=(14+step*33)+'%';chime('raft');
-  if(!d){
-   $('preview').textContent=T('Step '+(step+1)+' failed. A field is missing for '+ops[s.order[step]]+'.',(step+1)+'단계 실패 · '+ops[s.order[step]]+'에 필요한 필드가 없어요.');
-   tip('The crate jammed. Extract zone and temp_c from message before processing them. Remove a processor to reorder.',true);
+  if(step===s.order.length){
+   for(let k=0;k<9;k++){let out=pipe(rawLine(k),s.order),why=out.fail!=null?'':diff(out.d,goalDoc(k));if(why){s.samp=k;belt();$('preview').textContent=why;$('preview').classList.add('bad');tip(T('Sample '+(k+1)+' doesn’t match the target. ','샘플 '+(k+1)+'이 목표와 달라요. ')+why,true);s.busy=false;$('process').disabled=false;return}}
+   win(T('All nine raw lines now match the target document.','원본 로그 9건이 모두 목표 문서와 같아졌어요.'));return
+  }
+  let out=pipe(rawLine(s.samp),s.order.slice(0,step+1));
+  $('slot'+step)?.classList.add('live');$('crate').style.left=(10+step*(70/s.order.length))+'%';chime('raft');
+  if(out.fail!=null){
+   $('slot'+step)?.classList.add('jam');$('preview').textContent=T('Step '+(step+1)+' jammed: '+procs[s.order[step]][0]+' needs '+out.miss+'.',(step+1)+'단계 멈춤: '+procs[s.order[step]][0]+'에 필요한 '+out.miss+' 필드가 없어요.');
+   tip(T('A processor failed, so the pipeline stopped. Tap a step to take it out.','프로세서가 실패해서 파이프라인이 멈췄어요. 단계를 눌러 빼고 순서를 바꾸세요.'),true);
    s.busy=false;$('process').disabled=false;return
   }
-  $('preview').textContent=JSON.stringify(d);step++;pending=setTimeout(next,720)
+  $('preview').textContent=show(out.d);step++;pending=setTimeout(next,520)
  }
  next()
 }
-const types=['text','keyword','date','integer'],fields=['zone','temp_c','message','@timestamp'],correct=[1,3,0,2];
+
+// Frost Vault: each field shows how the crew will use it. Pick the mapping type that supports that use.
+const uses={words:['🔍',T('Search words','단어로 검색')],group:['📊',T('Group by exact value','정확한 값으로 묶기')],range:['📏',T('Numeric range','숫자 범위로 거르기')],time:['🕒',T('Time range','시간 범위로 거르기')],map:['📍',T('Show on a map','지도에 표시')],flag:['✔',T('Filter true or false','참/거짓으로 거르기')],exact:['🔑',T('Exact ID lookup, keep 007','ID 그대로 조회, 007 유지')]}
+const vaultFields=[
+ ['zone','keyword','group'],['temp_c','integer','range'],['message','text','words'],['@timestamp','date','time'],
+ ['location','geo_point','map'],['online','boolean','flag'],['sensor_id','keyword','exact'],['wind_ms','float','range']
+]
+const typeSets=[['text','keyword','integer','date','boolean'],['text','keyword','integer','float','date','boolean','geo_point'],['text','keyword','integer','float','date','boolean','geo_point']]
+function vaultValue(k){
+ const d=process(samples()[2]);
+ return {zone:d.zone,temp_c:d.temp_c,message:d.message,'@timestamp':d['@timestamp'].replace('2026-06-01T',''),location:'"37.56,126.97"',online:'true',sensor_id:'"007"',wind_ms:'7.5'}[k]
+}
 function vault(){
- state.locks=correct.map(v=>(v+1+Math.floor(Math.random()*3))%4);
- $('station').innerHTML=vista(2,'<div class="cold" id="ice"></div>')+`<div class="workpad"><div><b>Index · forest-readings</b><p class="little">Tap each dial to change its mapping type.</p></div><div id="locks" class="silo"></div>${local}${B('Check mapping & index','index','hot')}</div>`;
- tip('Group by zone. Compare whole degrees. Search message words. Filter by event time. Change the four dials before you index.');locks(false)
+ const s=state,n=[4,6,8][s.level-1];s.fields=vaultFields.slice(0,n);s.pick={};s.rows=s.visit?shuffle(s.fields.map((_,i)=>i)):s.fields.map((_,i)=>i);
+ $('station').innerHTML=vista(2,'<div class="cold" id="ice"></div><div id="cracks" class="cracks"></div>')+`<div class="workpad">${goalCard(T('Give every field the type its job needs, then index nine documents.','필드마다 쓰임새에 맞는 타입을 골라 문서 9건을 색인하세요.'),[T('Read the icon: how will the crew use this field?','아이콘을 보고 이 필드를 어떻게 쓸지 확인해요'),T('Pick a mapping type for each field','필드마다 매핑 타입을 골라요'),T('Index. Wrong rows turn red.','색인을 눌러요. 틀린 줄은 빨갛게 표시돼요.')])}
+ <div><b>${T('Index · forest-readings','인덱스 · forest-readings')}</b></div><div id="locks" class="silo"></div>${local}${B(T('Check mapping & index','매핑 확인 후 색인'),'index','hot full')}</div>`;
+ tip(T('Each row says what the crew will do with the field. The value alone can mislead.','줄마다 대원이 이 필드로 할 일이 적혀 있어요. 값만 보고 고르면 틀릴 수 있어요.'));locks(false)
 }
 function locks(check){
- let doc=process(samples()[2]),n=0;
- state.dials=state.dials||(state.visit?shuffle([0,1,2,3]):[0,1,2,3]);
- $('locks').innerHTML=state.dials.map(i=>{let k=fields[i];
-  let good=state.locks[i]===correct[i];n+=+good;
-  return `<div class="lockline ${check?good?'goodrow':'badrow':''}"><div><b>${k}</b><small>${String(doc[k]).replace('2026-06-01T','')}</small></div>${B(types[state.locks[i]],'dial:'+i,'','aria-label="'+k+' type '+types[state.locks[i]]+'"')}</div>`
- }).join('');
- if(!check){meter(n,4,n+' / 4 field requirements met');$('ice').style.opacity=1-n/4;return}
- $('ice').style.opacity=1-n/4;meter(n,4,n+' / 4 field requirements met');
- if(n===4){win(T('Nine documents are now in the forest-readings index.','forest-readings 인덱스에 문서 9건을 저장했어요.'));return}
- let j=state.locks.findIndex((x,i)=>x!==correct[i]);
- tip(fields[j]+' · '+(ko?['구역을 정확하게 구분해야 합니다.','범위로 필터링할 정수입니다.','전체 텍스트 검색이 필요합니다.','시간 범위를 선택할 때 사용하는 필드입니다.']:['Group by the exact category.','This is a whole number used in a range filter.','This field needs full-text search.','This field drives a time picker.'])[j],true)
+ const s=state,set=typeSets[s.level-1];let good=0;
+ $('locks').innerHTML=s.rows.map(i=>{const [k,type,use]=s.fields[i],ok=s.pick[k]===type;good+=+ok;
+  return `<div class="lockline vaultRow ${check?ok?'goodrow':'badrow':''}"><div><b>${k}</b><small>${String(vaultValue(k))}</small><span class="useChip">${uses[use][0]} ${uses[use][1]}</span></div>
+  <select data-field="${k}" aria-label="${k} type"><option value="">${T('type…','타입…')}</option>${set.map(t=>'<option'+(s.pick[k]===t?' selected':'')+'>'+t+'</option>').join('')}</select></div>`}).join('');
+ root.querySelectorAll('#locks select').forEach(el=>el.onchange=()=>{s.pick[el.dataset.field]=el.value;chime('move');locks(false)});
+ const total=s.fields.length,chosen=Object.values(s.pick).filter(Boolean).length;
+ $('ice').style.opacity=check?1-good/total:1-chosen/total*.35;
+ meter(check?good:chosen,total,(check?good:chosen)+' / '+total+(check?' fields ready':' fields set'));
+ if(!check)return;
+ if(good===total){$('cracks').classList.add('open');win(T('Nine documents are now in the forest-readings index.','forest-readings 인덱스에 문서 9건을 저장했어요.'));return}
+ const [k,,use]=s.fields.find(([k,type])=>s.pick[k]!==type),p=s.pick[k];
+ const why={words:T('Search words needs analyzed text.','단어 검색에는 분석되는 text가 필요해요.'),group:T('Grouping needs the exact value kept as is.','정확한 값으로 묶으려면 값을 그대로 두는 타입이 필요해요.'),range:T('A range filter needs a numeric type. Check whether the value has decimals.','범위 필터에는 숫자 타입이 필요해요. 소수점이 있는지도 보세요.'),time:T('Time ranges need a date field.','시간 범위에는 date 필드가 필요해요.'),map:T('A map needs a latitude-longitude pair.','지도에는 위도·경도 쌍을 담는 타입이 필요해요.'),flag:T('true or false fits a boolean.','참/거짓 값은 boolean이 맞아요.'),exact:T('An ID is looked up exactly, never by range. A number type would drop the leading zeros.','ID는 범위가 아니라 정확한 값으로 찾아요. 숫자 타입이면 앞의 0이 사라져요.')}[use];
+ tip(k+(p?' · '+p:'')+' · '+why,true)
+}
+
+// Star Dome: build the ES|QL query from blocks and read the live result.
+const blocks={
+ w70:['WHERE temp_c >= 70','where',r=>r.temp_c>=70],w70x:['WHERE temp_c > 70','where',r=>r.temp_c>70],
+ cz:['STATS alerts = COUNT(*) BY zone','stats',['alerts','count','zone']],cs:['STATS alerts = COUNT(*) BY status','stats',['alerts','count','status']],az:['STATS avg_t = AVG(temp_c) BY zone','stats',['avg_t','avg','zone']],
+ sd:['SORT alerts DESC','sort',['alerts',-1]],sa:['SORT alerts ASC','sort',['alerts',1]],sad:['SORT avg_t DESC','sort',['avg_t',-1]],l1:['LIMIT 1','limit',1]
+}
+const domeMissions=[
+ [T('Count the readings of 70°C or more in each zone. Then send the crew to the zone with the most.','구역마다 70°C 이상인 기록이 몇 건인지 세고, 가장 많은 구역으로 냉각팀을 보내세요.'),['w70','cz'],['w70','w70x','cz','cs']],
+ [T('Show only one row: the zone with the most readings of 70°C or more.','70°C 이상 기록이 가장 많은 구역 한 줄만 결과에 남기세요.'),['w70','cz','sd','l1'],['w70','w70x','cz','sd','sa','l1']],
+ [T('Show only one row: the zone with the highest average temperature across all readings.','전체 기록 기준으로 평균 기온이 가장 높은 구역 한 줄만 남기세요.'),['az','sad','l1'],['w70','az','cz','sad','sd','l1']]
+]
+function esql(list){
+ let rows=samples().map(d=>process(d)),cols=['@timestamp','message','zone','temp_c','status'];
+ for(let n=0;n<list.length;n++){
+  const [text,kind,arg]=blocks[list[n]],col=kind==='where'?'temp_c':kind==='stats'?arg[2]:kind==='sort'?arg[0]:null;
+  if(col&&!cols.includes(col))return {error:n,text:T('Unknown column ['+col+']. After STATS only its output columns remain.','['+col+'] 열을 찾을 수 없어요. STATS 다음에는 STATS가 만든 열만 남아요.')};
+  if(kind==='where')rows=rows.filter(arg);
+  if(kind==='stats'){const [name,fn,by]=arg,g={};for(const r of rows){(g[r[by]]=g[r[by]]||[]).push(r.temp_c)}rows=Object.entries(g).map(([k,v])=>({[name]:fn==='count'?v.length:Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10,[by]:k}));cols=[name,by]}
+  if(kind==='sort'){const [c,dir]=arg;rows=[...rows].sort((a,b)=>(a[c]-b[c])*dir)}
+  if(kind==='limit'){if(!list.slice(0,n).some(k=>blocks[k][1]==='sort'))return {rows:rows.slice(0,arg),cols,unsorted:true};rows=rows.slice(0,arg)}
+ }
+ return {rows,cols}
 }
 function dome(){
- state.query=[0,0];state.result=null;
- $('station').innerHTML=vista(3,'<div id="bars" class="bars"></div>')+`<div class="workpad"><div><b>Discover · ES|QL</b><p>Count readings of <b>70°C or higher</b> per zone.</p></div><div class="querytop">
- <label>Minimum °C<select id="threshold">${[0,50,70,90].map(v=>'<option>'+v+'</option>').join('')}</select></label>
- <label>Group by<select id="group"><option>status</option><option>zone</option></select></label>
- ${B(svg('play')+'Run','query','hot')}</div><pre class="terminal" id="esql"></pre><div class="little" id="result"></div><div id="dispatchRidge"></div>${local}</div>`;
- tip('Each event is a row. Change the filter and grouping, run the query and compare the counts.');meter(0,2,'0 / 2 investigation steps');
- $('threshold').onchange=$('group').onchange=previewQuery;previewQuery()
+ const s=state,[goal,,palette]=domeMissions[s.level-1];s.query=[];s.checked=false;s.palette=shuffle(palette);
+ $('station').innerHTML=vista(3,'<div id="bars" class="bars"></div><div id="crewShip" class="crewShip">🚁</div>')+`<div class="workpad">${goalCard(goal,[T('Tap blocks to add them to the query','블록을 눌러 쿼리에 추가해요'),T('Watch the result table change as you build','쿼리를 만들 때마다 결과 표가 바로 바뀌어요'),s.level===1?T('Run it, then tap the zone to send the crew','실행한 뒤 냉각팀을 보낼 구역을 눌러요'):T('Run it when the table shows your answer','표에 답만 남으면 실행해요')])}
+ <div><b class="label">${T('Blocks','블록')}</b><div class="lineup wrap blockRack">${s.palette.map(k=>B(blocks[k][0],'block:'+k,'mono qblock')).join('')}</div></div>
+ <pre class="terminal" id="esql"></pre><div id="result" class="resultTable"></div><div id="dispatchRidge"></div>${local}${B(svg('play')+T('Run query','쿼리 실행'),'query','hot full','id="runQuery"')}</div>`;
+ tip(T('Every query starts with FROM. Each block you add runs on the rows from the block above it.','쿼리는 FROM으로 시작해요. 블록은 바로 위 블록이 넘긴 행을 받아서 실행돼요.'));previewQuery()
 }
 function previewQuery(){
- state.result=null;$('bars').innerHTML='';$('dispatchRidge').innerHTML='';$('result').textContent='Run to see the matching events.';
- $('esql').textContent='FROM forest-readings\n| WHERE temp_c >= '+$('threshold').value+'\n| STATS alerts = COUNT(*) BY '+$('group').value;
- meter(0,2,'0 / 2 investigation steps')
+ const s=state,out=esql(s.query);s.result=null;
+ $('esql').innerHTML='FROM forest-readings'+s.query.map((k,i)=>'\n| <button type="button" class="qline'+(out.error===i?' bad':'')+'" data-a="unblock:'+i+'">'+blocks[k][0].replace('<','&lt;')+' ✕</button>').join('');
+ root.querySelectorAll('.blockRack button').forEach(b=>b.disabled=s.query.includes(b.dataset.a.slice(6)));
+ $('dispatchRidge').innerHTML='';$('bars').innerHTML='';
+ if(out.error!=null){$('result').innerHTML='<div class="noteBox err">'+out.text+'</div>';return}
+ const rows=out.rows.slice(0,9);
+ $('result').innerHTML='<table><tr>'+out.cols.map(c=>'<th>'+c+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+out.cols.map(c=>'<td>'+(c==='@timestamp'?String(r[c]).slice(11,16):r[c])+'</td>').join('')+'</tr>').join('')+'</table><small class="little">'+out.rows.length+T(' rows',' 행')+(out.unsorted?' · '+T('LIMIT without SORT returns any rows','SORT 없는 LIMIT은 아무 행이나 돌려줘요'):'')+'</small>';
+ if(out.cols.length===2){const [v,k]=out.cols,max=Math.max(1,...out.rows.map(r=>r[v]));$('bars').innerHTML=out.rows.map(r=>'<div><b>'+r[v]+'</b><i style="height:'+Math.round(80*r[v]/max)+'px"></i><b>'+r[k]+'</b></div>').join('')}
+ meter(Math.min(s.query.length,domeMissions[s.level-1][1].length),domeMissions[s.level-1][1].length,s.query.length+' / '+domeMissions[s.level-1][1].length+' blocks')
+}
+function same(a,b,ordered){
+ const key=r=>JSON.stringify(Object.keys(r).sort().map(k=>[k,r[k]]));
+ const x=a.map(key),y=b.map(key);
+ return x.length===y.length&&(ordered?x.every((v,i)=>v===y[i]):x.every(v=>y.includes(v)))
+}
+// Returns why a query misses the goal, or '' when it answers it.
+function judge(list,lv){
+ const want=domeMissions[lv-1][1],out=esql(list),goal=esql(want);
+ if(out.error!=null)return out.text;
+ if(out.unsorted)return T('Without SORT, LIMIT returns any rows. Sort the groups first.','SORT 없이 LIMIT을 쓰면 아무 행이나 나와요. 먼저 정렬하세요.');
+ const extra=list.filter(k=>!want.includes(k));
+ if(extra.includes('w70x'))return T('The goal says 70°C or more. > 70 leaves out a reading of exactly 70.','목표는 70°C 이상이에요. > 70은 딱 70인 기록을 빼 버려요.');
+ if(extra.includes('w70'))return T('The goal is the average across all readings. WHERE would drop rows before AVG runs.','목표는 전체 기록의 평균이에요. WHERE를 쓰면 AVG 전에 행이 빠져요.');
+ if(extra.includes('cs'))return T('Grouping by status shows how many are hot, but not where.','status로 묶으면 몇 건인지는 알지만 어느 구역인지는 몰라요.');
+ if(extra.includes('cz'))return T('COUNT tells how many readings, not how hot they are.','COUNT는 기록 수를 셀 뿐 얼마나 뜨거운지는 알려 주지 않아요.');
+ if(extra.includes('sa'))return T('ASC puts the smallest count first.','ASC는 가장 작은 값을 맨 위에 둬요.');
+ if(extra.includes('sd'))return T('Sort by the column you want to rank.','순위를 매길 열로 정렬하세요.');
+ if(extra.length||!same(out.rows,goal.rows,lv>1)||out.cols.join()!==goal.cols.join())return list.length<want.length?T('The table still has more than the goal asks for.','결과 표에 목표보다 많은 내용이 남아 있어요.'):T('The numbers don’t answer the goal yet. Check what each block keeps or drops.','숫자가 아직 목표와 달라요. 블록마다 무엇을 남기고 버리는지 확인하세요.');
+ return ''
 }
 function query(){
- let t=Number($('threshold').value),k=$('group').value,hits=samples().map(d=>process(d)).filter(d=>d.temp_c>=t),groups={};
- for(let row of hits)groups[row[k]]=(groups[row[k]]||0)+1;
- state.result=groups;chime('raft');
- $('bars').innerHTML=Object.entries(groups).map(([name,n])=>'<div><b>'+n+'</b><i style="height:'+Math.min(80,n*13)+'px"></i><b>'+name+'</b></div>').join('');
- $('result').textContent=T(hits.length+' of 9 readings match · ','9건 중 '+hits.length+'건 일치 · ')+Object.entries(groups).map(([x,n])=>x+' '+n).join(' / ');
- if(t!==70||k!=='zone'){tip(t!==70?'The safety rule includes 70°C. Set the minimum to exactly 70.':'Grouping by status shows how many are hot, but not where. Group by zone.',true);return}
- meter(1,2,'1 / 2 · Hot records isolated');tip('Compare the bars. Dispatch a crew to the zone with the highest count.');
- $('dispatchRidge').innerHTML='<div class="silo"><b>Where should we send the crew?</b><div class="lineup wrap">'+zones.map((z,i)=>B(z,'dispatch:'+i)).join('')+'</div></div>'
+ const s=state,why=judge(s.query,s.level),out=esql(s.query);chime('raft');
+ if(why){tip(why,true);return}
+ s.result=Object.fromEntries(out.rows.map(r=>[r.zone,r[out.cols[0]]]));
+ if(s.level===1){
+  meter(1,2,'1 / 2 · Hot records isolated');tip(T('Now tap the zone that should get the crew.','이제 냉각팀을 보낼 구역을 누르세요.'));
+  $('dispatchRidge').innerHTML='<div class="silo"><b>'+T('Where should we send the crew?','냉각팀을 어디로 보낼까요?')+'</b><div class="lineup wrap">'+zones.map((z,i)=>B(towerName(i),'dispatch:'+i)).join('')+'</div></div>';return
+ }
+ const z=out.rows[0].zone;$('crewShip').classList.add('go');
+ win(s.level===2?T('One row left: '+z+', with '+out.rows[0].alerts+' hot readings. The crew is on its way.','남은 한 줄은 '+z+'이고 고온 기록이 '+out.rows[0].alerts+'건이에요. 냉각팀이 출발했어요.'):T('One row left: '+z+', averaging '+out.rows[0].avg_t+'°C. The crew is on its way.','남은 한 줄은 '+z+'이고 평균 '+out.rows[0].avg_t+'°C예요. 냉각팀이 출발했어요.'))
 }
 function dispatch(i){
  let data=state.result;if(!data)return;
- if(data[zones[i].toLowerCase()]!==Math.max(...Object.values(data))){tip('A high reading alone is not enough. Look for the largest count of hot events.',true);return}
+ if(data[zones[i].toLowerCase()]!==Math.max(...Object.values(data))){tip(T('A single hot reading isn’t enough. Pick the zone with the most hot readings.','고온 기록 한 건만으로는 부족해요. 고온 기록이 가장 많은 구역을 고르세요.'),true);return}
+ $('crewShip').classList.add('go');
  win(T('The crew is on its way to '+zones[i]+'. It had the most heat alerts, with three.',towerName(i)+' 구역으로 냉각팀이 출발했어요. 고온 경보가 3건으로 가장 많았어요.'))
 }
+
+// Echo Dunes: wire the agent, then predict what an outage does before you watch it happen.
+const relayPlans=[
+ {dest:['Fleet Server','Elasticsearch'],want:[1,0],rule:T('The tower can reach Elasticsearch directly.','이 관측탑은 Elasticsearch에 바로 연결할 수 있어요.'),
+  checks:[[T('Fleet Server goes down for a while. What happens to the readings?','Fleet Server가 잠시 멈췄어요. 관측값은 어떻게 될까요?'),[T('They keep arriving','계속 들어온다'),T('They stop','멈춘다'),T('They queue in Fleet Server','Fleet Server에 쌓인다')],0,T('Readings keep arriving. Only policy v3 waits for Fleet Server.','관측값은 계속 들어와요. 새 정책 v3만 Fleet Server를 기다려요.'),'fleet']]},
+ {dest:['Fleet Server','Logstash','Elasticsearch'],want:[1,0],rule:T('This tower can’t reach Elasticsearch. A Logstash host on the bridge can.','이 관측탑은 Elasticsearch에 직접 닿지 않아요. 브리지에 있는 Logstash 호스트는 닿아요.'),
+  checks:[[T('The Logstash bridge goes down. What still works?','Logstash 브리지가 멈췄어요. 그래도 동작하는 것은?'),[T('Policy check-ins','정책 체크인'),T('Event delivery','이벤트 전송'),T('Nothing','아무것도 없음')],0,T('Check-ins take the control path through Fleet Server. Only events wait for Logstash.','체크인은 Fleet Server를 거치는 별도 경로예요. 이벤트만 Logstash를 기다려요.'),'logstash']]},
+ {dest:['Fleet Server','Logstash','Elasticsearch'],want:[1,0],rule:T('This tower can’t reach Elasticsearch. A Logstash host on the bridge can.','이 관측탑은 Elasticsearch에 직접 닿지 않아요. 브리지에 있는 Logstash 호스트는 닿아요.'),
+  checks:[[T('The Logstash bridge goes down. What still works?','Logstash 브리지가 멈췄어요. 그래도 동작하는 것은?'),[T('Policy check-ins','정책 체크인'),T('Event delivery','이벤트 전송'),T('Nothing','아무것도 없음')],0,T('Check-ins take the control path through Fleet Server. Only events wait for Logstash.','체크인은 Fleet Server를 거치는 별도 경로예요. 이벤트만 Logstash를 기다려요.'),'logstash'],
+   [T('Now Elasticsearch is down. Can the agent get policy v3?','이번에는 Elasticsearch가 멈췄어요. Agent가 정책 v3를 받을 수 있을까요?'),[T('No, Fleet Server reads it from Elasticsearch','아니요, Fleet Server가 Elasticsearch에서 읽어 와요'),T('Yes, Fleet Server keeps a copy','네, Fleet Server에 사본이 있어요'),T('Yes, through Logstash','네, Logstash를 거쳐요')],0,T('Fleet Server retrieves updated policies from Elasticsearch, so v3 waits for it.','Fleet Server는 바뀐 정책을 Elasticsearch에서 가져와요. 그래서 v3는 Elasticsearch가 돌아올 때까지 기다려요.'),'es']]}
+]
 function relay(){
- Object.assign(state,{links:[-1,-1],port:0,stage:0});
- $('station').innerHTML=vista(4)+`<div class="workpad"><b>Connect the two ports</b><div class="network" id="cables"></div><div id="probe" class="terminal"></div>${local}<div id="relayAction"></div></div>`;
- tip('Choose the Agent port on the left, then a destination on the right. The two links serve different purposes.');cables()
+ const s=state,p=relayPlans[s.level-1];Object.assign(s,{links:[-1,-1],port:0,stage:0,down:''});
+ $('station').innerHTML=vista(4)+`<div class="workpad">${goalCard(T('Wire both agent ports, then predict what each outage does.','Agent의 두 포트를 연결하고, 장애가 나면 어떻게 될지 예측하세요.'),[T('Pick a port, then the place it should reach','포트를 고르고 연결할 곳을 눌러요'),T('Test both paths','두 경로를 시험해요'),T('Answer the outage drill before it runs','장애 훈련이 돌기 전에 결과를 맞혀요')])}
+ <div class="noteBox rule">📡 ${p.rule}</div><div class="network${p.dest.length>2?' three':''}" id="cables"></div><div id="probe" class="terminal"></div>${local}<div id="relayAction"></div></div>`;
+ tip(T('Event output carries readings. Policy check-in carries configuration. They don’t have to go to the same place.','이벤트 출력은 관측값을, 정책 체크인은 설정을 나릅니다. 두 선이 같은 곳으로 갈 필요는 없어요.'));cables()
 }
 function cables(){
- let s=state,linked=s.stage>0;
- let names=['Fleet Server','Elasticsearch'];
- $('cables').innerHTML='<svg viewBox="0 0 100 100" preserveAspectRatio="none">'+s.links.map((x,i)=>x<0||s.stage===2&&i===1?'':'<path d="M30 '+(i?77:23)+' L70 '+(x?77:23)+'" fill="none" stroke="'+(i?'#ffcc67':'#65f7d6')+'" stroke-width="3.5" vector-effect="non-scaling-stroke"/>').join('')+'</svg>'+
- ['Event output','Policy check-in'].map((label,i)=>B(label+'<small>'+(s.stage===2&&i===1?'Offline':names[s.links[i]]||'Select port')+'</small>','port:'+i,i===s.port?'picked':'',linked?'disabled':'')+B(names[i]+'<small>'+(i?'Indexes events':'Manages Agents')+'</small>','target:'+i,'',linked?'disabled':'')).join('');
- $('probe').textContent=ko?['관측값 대기 중 · 정책 v2 대기 중','관측값 도착 · 정책 v2 적용','관측값 도착 · 정책 v3 대기 중\nAgent는 여전히 v2 사용 중','관측값 도착 · 정책 v3 적용'][s.stage]:['New reading: pending  ·  Policy v2: pending','Reading delivered  ·  Policy v2 active','Reading delivered  ·  Policy v3 waiting\nAgent still using v2','Reading delivered  ·  Policy v3 active'][s.stage];
- $('relayAction').innerHTML=B(['Test both paths','Simulate Fleet Server outage','Reconnect & check in','Finish'][s.stage],'wire','hot full');
- meter(s.stage,3,s.stage+' / 3 network checks')
+ const s=state,p=relayPlans[s.level-1],n=p.dest.length,linked=s.stage>0,y=j=>n===2?(j?77:23):[15,50,85][j];
+ const dead=k=>s.down===k||(s.down==='fleet'&&k==='Fleet Server')||(s.down==='logstash'&&k==='Logstash')||(s.down==='es'&&k==='Elasticsearch');
+ $('cables').innerHTML='<svg viewBox="0 0 100 100" preserveAspectRatio="none">'+s.links.map((x,i)=>x<0?'':'<path class="'+(dead(p.dest[x])?'cut':'')+'" d="M30 '+(i?77:23)+' L70 '+y(x)+'" fill="none" stroke="'+(i?'#ffcc67':'#65f7d6')+'" stroke-width="3.5" vector-effect="non-scaling-stroke"/>').join('')+'</svg>'+
+ '<div class="silo">'+[T('Event output','이벤트 출력'),T('Policy check-in','정책 체크인')].map((label,i)=>B(label+'<small>'+(p.dest[s.links[i]]||T('Select port','포트 선택'))+'</small>','port:'+i,i===s.port?'picked':'',linked?'disabled':'')).join('')+'</div>'+
+ '<div class="silo">'+p.dest.map((d,j)=>B(d+'<small>'+({'Fleet Server':T('Manages agents','Agent 관리'),'Elasticsearch':T('Indexes events','이벤트 색인'),'Logstash':T('Bridge to Elasticsearch','Elasticsearch로 중계')})[d]+(dead(d)?' · ⛔':'')+'</small>','target:'+j,dead(d)?'downBox':'',linked?'disabled':'')).join('')+'</div>';
+ const events=s.stage===0?T('waiting','대기'):s.down==='logstash'?T('✗ stopped at the bridge','✗ 브리지에서 멈춤'):s.down==='es'?T('✗ Elasticsearch down, events wait','✗ Elasticsearch 중단, 전송 대기'):T('✓ arriving','✓ 도착 중');
+ const policy=s.stage===0?T('waiting','대기'):s.down==='fleet'?T('v2 · v3 waiting for Fleet Server','v2 사용 중 · v3는 Fleet Server 대기'):s.down==='es'?T('v2 · v3 waiting for Elasticsearch','v2 사용 중 · v3는 Elasticsearch 대기'):s.stage>p.checks.length?T('✓ v3 applied','✓ v3 적용'):T('✓ check-ins OK · v2','✓ 체크인 정상 · v2');
+ $('probe').textContent=T('Readings: ','관측값: ')+events+'\n'+T('Policy: ','정책: ')+policy;
+ const c=p.checks[s.stage-1];
+ if(s.stage>0&&s.stage<=p.checks.length&&!s.answered){
+  $('relayAction').innerHTML='<div class="silo drill"><b>🧯 '+c[0]+'</b>'+shuffle([0,1,2]).map(k=>B(c[1][k],'predict:'+k,'qp')).join('')+'</div>'
+ }else $('relayAction').innerHTML=B(s.stage===0?T('Test both paths','두 경로 시험'):s.stage>p.checks.length?T('Finish','완료'):T('Restore and continue','복구하고 계속'),'wire','hot full');
+ meter(s.stage,p.checks.length+1,s.stage+' / '+(p.checks.length+1)+' network checks')
 }
 function wire(){
- let s=state;
+ const s=state,p=relayPlans[s.level-1];
  if(s.stage===0){
-  if(s.links[0]!==1||s.links[1]!==0){tip('This Agent needs a direct Elasticsearch output. Fleet Server handles its check-ins. Rewire the ports.',true);return}
-  tip('Both links work. Cut only the management link and watch the next event.')
- }else if(s.stage===1){tip('Policy v3 cannot arrive yet. The enrolled Agent still ships readings with v2. Reconnect the policy link.')}
- else {win(T( 'The agent picked up policy v3. The readings kept coming the whole time.','Agent가 새 정책 v3를 받았어요. 그동안에도 로그는 계속 들어왔죠.'));return}
- s.stage++;cables();chime(s.stage===2?'warn':'charge')
+  if(s.links[0]!==p.want[0]||s.links[1]!==p.want[1]){
+   const ev=p.dest[s.links[0]],why=s.links[0]<0||s.links[1]<0?T('Connect both ports first.','두 포트를 먼저 모두 연결하세요.'):ev==='Fleet Server'?T('Fleet Server manages agents. It doesn’t index readings.','Fleet Server는 Agent를 관리해요. 관측값을 색인하지 않아요.'):ev==='Elasticsearch'&&p.dest.length>2?T('The rule says this tower can’t reach Elasticsearch directly.','규칙을 보세요. 이 관측탑은 Elasticsearch에 직접 닿지 않아요.'):T('Policies come from Fleet Server.','정책은 Fleet Server에서 받아요.');
+   tip(why,true);return
+  }
+  s.stage=1;s.answered=false;s.down=p.checks[0][4];chime('warn');tip(T('Both paths work. Now the drill: one service goes down. Predict the result.','두 경로 모두 정상이에요. 이제 훈련이에요. 서비스 하나가 멈춥니다. 결과를 예측하세요.'));cables();return
+ }
+ if(s.stage>p.checks.length){win(T('The agent picked up policy v3, and you called every outage right.','Agent가 새 정책 v3를 받았고, 장애 결과도 모두 맞혔어요.'));return}
+ s.stage++;s.answered=false;s.down=s.stage<=p.checks.length?p.checks[s.stage-1][4]:'';chime(s.down?'warn':'charge');cables()
 }
+function predict(k){
+ const s=state,c=relayPlans[s.level-1].checks[s.stage-1];if(!c||s.answered)return;
+ if(k!==c[2]){tip(T('Not quite. Watch the probe: ','아쉬워요. 점검 결과를 보세요: ')+c[3],true)}else{tip('✓ '+c[3]);chime('cell')}
+ s.answered=true;cables()
+}
+
+// Bonus checks after a clear. One per level, each tied to the sentence in the docs that answers it.
+const isleQuiz=[
+ [[T('Where do we set the path to the weather log file?','기상 로그 파일 경로는 어디에서 지정할까요?'),[T('In the integration’s log input','integration의 로그 입력'),T('In the index mapping','인덱스 매핑'),T('In the Kibana data view','Kibana data view')],'reference/fleet','When you add an integration, you configure inputs for logs and metrics, such as the path to your Nginx access logs.'],
+  [T('You add an integration to an agent policy. Which agents start collecting its data?','agent policy에 integration을 추가했어요. 어떤 Agent가 데이터를 수집하기 시작할까요?'),[T('Agents enrolled in that policy','그 정책에 등록된 Agent'),T('Every agent in Fleet','Fleet의 모든 Agent'),T('Only agents enrolled later','나중에 등록한 Agent만')],'reference/fleet/add-integration-to-policy','Add an integration to one or more Elastic Agent policies so that the Elastic Agents enrolled in those policies start collecting the integration\'s data.'],
+  [T('What does the filestream input’s paths setting take?','filestream 입력의 paths 설정에는 무엇을 넣을까요?'),[T('Glob-based paths','glob 기반 경로 목록'),T('One exact file only','정확한 파일 하나만'),T('Directory names only','디렉터리 이름만')],'reference/beats/filebeat/filebeat-input-filestream#filestream-input-paths','A list of glob-based paths that will be crawled and fetched.']],
+ [[T('Why does convert fail if it runs before dissect?','dissect보다 convert가 먼저 실행되면 왜 실패할까요?'),[T('temp_c doesn’t exist yet','아직 temp_c 필드가 없어서'),T('convert only runs after indexing','convert는 색인 뒤에만 실행돼서'),T('convert needs a keyword mapping','convert는 keyword 매핑이 있어야 해서')],'manage-data/ingest/transform-enrich/ingest-pipelines','Each processor runs sequentially, making specific changes to incoming documents.'],
+  [T('The date processor parses time. Where does the result go by default?','date 프로세서로 time을 파싱하면 결과는 기본적으로 어디에 들어갈까요?'),[T('A new @timestamp field','새 @timestamp 필드'),T('It replaces time','time 필드를 덮어씀'),T('A new field called date','date라는 새 필드')],'reference/ingest-processor/date-processor','By default, the date processor adds the parsed date as a new field called @timestamp.'],
+  [T('One processor fails on a document. What does the pipeline do by default?','문서 하나에서 프로세서가 실패했어요. 파이프라인은 기본적으로 어떻게 할까요?'),[T('It stops processing','처리를 멈춘다'),T('It skips that processor','그 프로세서만 건너뛴다'),T('It indexes the raw line','원본 줄을 그대로 색인한다')],'manage-data/ingest/transform-enrich/ingest-pipelines#handling-pipeline-failures','By default, pipeline processing stops when one of these processors fails or encounters an error.']],
+ [[T('Which field lets us group readings by the full station name?','관측소 이름 전체로 기록을 묶으려면 어떤 필드를 쓸까요?'),[T('A keyword field','keyword 필드'),T('A text field','text 필드'),T('A float field','float 필드')],'reference/elasticsearch/mapping-reference/keyword','Keyword fields are often used in sorting, aggregations, and term-level queries, such as term.'],
+  [T('sensor_id 007 is never searched by range. Which type keeps lookups fast?','센서 ID 007은 범위로 검색하지 않아요. 조회가 빠른 타입은?'),['keyword','integer','long'],'reference/elasticsearch/mapping-reference/keyword','Fast retrieval is important. term query searches on keyword fields are often faster than term searches on numeric fields.'],
+  [T('temp_c was mapped as keyword by mistake. How do we make it an integer?','temp_c가 keyword로 잘못 매핑됐어요. integer로 바꾸려면?'),[T('New index, then reindex','새 인덱스를 만들고 reindex'),T('Edit the type in place','기존 필드 타입을 바로 수정'),T('Refresh the index','인덱스 refresh')],'manage-data/data-store/mapping/update-mappings-examples','You cannot change the field type of an existing field. Instead, create a new index with the desired mapping and reindex your data.']],
+ [[T('You narrow the time range in Discover. What changes?','Discover에서 시간 범위를 줄이면 무엇이 달라질까요?'),[T('The results on screen','화면에 보이는 결과'),T('The stored documents','저장된 문서'),T('The agent policy','agent policy')],'explore-analyze/query-filter/filtering#time-filter','The global time filter limits the time range of data displayed.'],
+  [T('A query has LIMIT 1 but no SORT. Which row comes back?','SORT 없이 LIMIT 1만 쓰면 어떤 행이 나올까요?'),[T('Any one row','아무 행 하나'),T('The newest row','가장 최근 행'),T('The largest value','값이 가장 큰 행')],'explore-analyze/discover/try-esql','Without SORT, LIMIT 10 returns any 10 results.'],
+  [T('WHERE runs before STATS. What happens to rows that don’t match?','STATS 앞에 WHERE를 두면 조건에 안 맞는 행은 어떻게 될까요?'),[T('They’re dropped before grouping','묶기 전에 빠진다'),T('They form their own group','따로 그룹이 된다'),T('They count as zero','0으로 집계된다')],'reference/query-languages/esql/commands/stats-by','Compare this to filtering with WHERE before STATS, where rows are excluded before grouping, so non-matching groups don\'t appear in the output at all']],
+ [[T('Readings arrive, but the new policy doesn’t. Which link do you check first?','관측값은 오는데 새 정책이 안 와요. 어느 연결부터 확인할까요?'),[T('Agent to Fleet Server','Agent → Fleet Server'),T('Agent to its event output','Agent → 이벤트 출력'),T('Kibana to the dashboard','Kibana → 대시보드')],'reference/fleet/fleet-server','Elastic Agent checks in with Fleet Server for updates, maintaining an open connection.'],
+  [T('Who opens the connection between an agent and Fleet Server?','Agent와 Fleet Server 사이의 연결은 누가 먼저 맺을까요?'),[T('The agent','Agent'),T('Fleet Server','Fleet Server'),T('Kibana','Kibana')],'reference/fleet/fleet-server','Elastic Agent always initiates the connection to Fleet Server using an HTTP long polling request to retrieve its configuration.'],
+  [T('No agent runs the Fleet Server integration anymore. What still works?','Fleet Server integration을 실행하는 Agent가 하나도 없어요. 그래도 되는 것은?'),[T('Agents keep sending data','Agent가 데이터를 계속 보낸다'),T('New policies reach agents','새 정책이 Agent에 전달된다'),T('Nothing. Agents stop.','아무것도 안 된다')],'troubleshoot/ingest/fleet/common-problems#fleet-server-integration-removed','However, the Elastic Agents will continue to send data to their configured output.']]
+]
+const hintsFor=(i,lv)=>[
+ [T('Fly into a tower’s glow to open its log input.','관측탑 빛 안으로 들어가면 로그 입력 설정이 열려요.'),lv===1?T('Weather lines look like “east 93 HOT”.','기상 로그는 “east 93 HOT” 같은 모양이에요.'):T('The pattern must match every weather-*.log file and nothing else.','패턴은 weather-*.log 파일을 모두 읽고, 다른 파일은 읽지 않아야 해요.')],
+ [T('Compare the two boxes. Which field does every other step need?','두 상자를 비교해 보세요. 다른 단계가 모두 기다리는 필드는 무엇일까요?'),[T('dissect runs first. convert and lowercase need its fields.','dissect가 먼저예요. convert와 lowercase는 dissect가 만든 필드를 써요.'),T('dissect first. date needs time, which dissect creates. Nothing in the target adds env.','dissect가 먼저예요. date는 dissect가 만든 time이 필요해요. 목표에는 env가 없어요.'),T('dissect makes t, so rename t to temp_c before convert. remove takes dbg out.','dissect가 t를 만들어요. convert 전에 t를 temp_c로 rename하고, remove로 dbg를 지워요.')][lv-1]],
+ [T('Read each row’s icon, not just the value.','값만 보지 말고 줄마다 있는 아이콘을 보세요.'),T('Exact groups and IDs: keyword. Words: text. Range: integer or float. Time: date. Map: geo_point.','정확한 값·ID는 keyword, 단어 검색은 text, 범위는 integer나 float, 시간은 date, 지도는 geo_point예요.')],
+ [T('Rows flow from top to bottom. Each block only sees what the block above kept.','행은 위에서 아래로 흘러요. 블록은 바로 위 블록이 남긴 것만 받아요.'),[T('Filter first, then group by zone.','먼저 거르고, 그다음 구역별로 묶으세요.'),T('Filter, group, sort the counts, then LIMIT 1.','거르고, 묶고, 건수로 정렬한 다음 LIMIT 1이에요.'),T('An average across all readings means no WHERE. Group, sort, then LIMIT 1.','전체 기록의 평균이니 WHERE는 쓰지 않아요. 묶고, 정렬하고, LIMIT 1이에요.')][lv-1]],
+ [T('Readings go to the event output. Policies come from Fleet Server.','관측값은 이벤트 출력으로, 정책은 Fleet Server에서 받아요.'),lv===1?T('Elasticsearch indexes the readings in this setup.','이 구성에서는 Elasticsearch가 관측값을 색인해요.'):T('Elasticsearch is out of reach here. Send events through Logstash.','여기서는 Elasticsearch에 직접 닿지 않아요. 이벤트를 Logstash로 보내세요.')]
+][i]
+
 const faults=[
- [0,'The new tower writes to weather.log. How can we collect those logs?','Enable an Elastic Agent log input','Add a pie chart','Change the index replica count','The log input reads new lines from the file you specify.'],
- [0,'We only see CPU metrics. What should we check in the tower’s log input?','The file path in the log input','The dashboard colors','The chart interval','The input must read the sensor’s file.'],
- [1,'The pipeline sees “west 93 HOT” as one string. What extracts the three fields?','Dissect the message','Convert the whole line to integer','Lowercase the zone first','Dissect splits text according to a pattern.'],
- [1,'NORTH and North appear as separate zones. How can we group future readings together?','Lowercase the zone','Convert zone to date','Delete the zone','Lowercase normalizes the two labels before indexing.'],
+ [0,'The new tower writes to weather.log. How can we collect those logs?','Enable an Elastic Agent log input','Create a Kibana data view','Change the index replica count','The log input reads new lines from the file you specify.'],
+ [0,'We only see CPU metrics. What should we check in the tower’s log input?','The file path in the log input','The index refresh interval','The Elasticsearch output host','The input must read the sensor’s file.'],
+ [1,'The pipeline sees “west 93 HOT” as one string. What extracts the three fields?','Dissect the message','Rename message to zone','Lowercase the zone first','Dissect splits text according to a pattern.'],
+ [1,'NORTH and North appear as separate zones. How can we group future readings together?','Lowercase the zone','Convert zone to integer','Rename zone to Zone','Lowercase normalizes the two labels before indexing.'],
  [2,'Which type should we use for @timestamp to filter readings by time?','date','integer','text','Use a date mapping for timestamps.'],
  [2,'Which type lets us filter a range of temperatures recorded in whole degrees?','integer','keyword','text','Integer supports numeric filtering for whole values.'],
  [3,'Emergency crews only need events at 70°C or hotter. Pick the filter.','WHERE temp_c >= 70','WHERE temp_c > 70','WHERE temp_c <= 70','The >= operator includes the threshold itself.'],
  [3,'How do we count the events in each zone?','STATS n = COUNT(*) BY zone','STATS n = COUNT(*)','WHERE zone == "east"','BY zone groups the records before counting.'],
- [4,'Readings are coming in, but the policy hasn’t changed. Which service handles check-ins?','Fleet Server','Kibana Discover','An ingest processor','Check-ins and policy distribution use Fleet Server.'],
+ [4,'Readings are coming in, but the policy hasn’t changed. Which service handles check-ins?','Fleet Server','Logstash','An ingest node','Check-ins and policy distribution use Fleet Server.'],
  [4,'Check-ins are working. In this setup, where do the readings go?','Elasticsearch','Fleet Server','Kibana','The event path goes to the configured Elasticsearch output here.']
 ];
 if(ko)localFaults(faults)
@@ -532,23 +745,26 @@ function action(e){
 
   case 'audio':$('sound').click();if(!sound){haltGuide();speech?.pause()}$('qAudio').innerHTML=svg(sound?'sound':'mute');break;
   case 'replay':if(!sound)$('qAudio').click();hear(current);break;
-  case 'hint':tip(island[current][6]);break;
-  case 'reset':enter(current);break;
-  case 'review':state.finished=false;win(state.proof);break;
+  case 'hint':if(!state.finished)nextHint(hintsFor(current,state.level));break;
+  case 'reset':enter(current,state.level);break;
+  case 'lv':enter(current,i);break;
+  case 'review':if(state.report)showWin();break;
   case 'quiz':quiz(i,b);break;
   case 'next':hideModal();if(career().won)ceremony();else goStage();break;
   case 'fly':{[state.tx,state.ty]=state.spots[i];chime('move');break}
   case 'input':capture(i);break;
-  case 'part':part(i);break;
+  case 'part':part(v);break;
   case 'remove':if(!state.busy){state.order.splice(i,1);belt()}break;
   case 'sample':if(!state.busy){state.samp=(state.samp+1)%9;belt()}break;
   case 'process':runLine();break;
-  case 'dial':state.locks[i]=(state.locks[i]+1)%4;chime('move');locks(false);break;
   case 'index':locks(true);break;
   case 'query':query();break;
   case 'dispatch':dispatch(i);break;
+  case 'block':if(!state.query.includes(v)&&blocks[v]){state.query.push(v);chime('move');previewQuery()}break;
+  case 'unblock':state.query.splice(i,1);chime('move');previewQuery();break;
+  case 'predict':predict(i);break;
   case 'port':state.port=i;cables();break;
-  case 'target':state.links[state.port]=i;state.port=1-state.port;chime('move');cables();tip('Cable connected. Pair both ports, then test the two paths.');break;
+  case 'target':state.links[state.port]=i;state.port=1-state.port;chime('move');cables();tip(T('Cable connected. Wire both ports, then test the paths.','연결했어요. 두 포트를 모두 연결한 뒤 경로를 시험하세요.'));break;
   case 'wire':wire();break;
 
   case 'rushInfo':rushInfo();break;

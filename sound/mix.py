@@ -83,7 +83,7 @@ def campaign():
  short('win','Ferry 7','You made it! Thank you!',1.02,.1)
  short('fail','Mira','We lost contact. Come in, Rescue Two.')
  short('return','Mira','Return to port. We need another pass.')
- for i,line in enumerate(['We need a log collector. Which one?','Where do we index the logs?','Which app shows the dashboard?','Which service handles agent check-ins?','We need a network relay. Which output?','Find the missing event. Pick a time window.','One replica missing. What color is the cluster?','Where should the replica go?','Speed up indexing. Pick the refresh change.']):
+ for i,line in enumerate(['We need a log collector. Which one?','Where do we index the logs?','Which app shows the dashboard?','Which service handles agent check-ins?','We need a network relay. Which output?','Which field does the time filter use?','One replica missing. What color is the cluster?','Where should the replica go?','Speed up indexing. Pick the refresh change.']):
   short('q'+str(i),'Mira',line,1.015,.055)
 
  for i, words in enumerate([
@@ -121,7 +121,10 @@ def bank():
  src=pathlib.Path('bank.js').read_text()
  rows=json.loads(src.split('const bankCalls=',1)[1].split('// end of bankCalls',1)[0])
  extra=json.loads(pathlib.Path("alternate.js").read_text().split('const followUps=',1)[1].split('const extraKo',1)[0])
- short('q54','Mira',extra[54-27][7],1.025,.07)
+ # Calls rewritten after release keep their ids and get a fresh clip.
+ short('q5','Mira','Which field does the time filter use?',1.015,.055)
+ for i in (32,54,59):
+  short('q'+str(i),'Mira',extra[i-27][7],1.025,.07)
  for i,row in enumerate(rows,27+len(extra)):
   short('q'+str(i),'Mira',row['spoken'],1.025,.07)
 if '--bank' in sys.argv:

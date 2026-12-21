@@ -15,16 +15,14 @@ await land();await pic('ridge')
 await tap('trace');await tap('other');await tap('traceStage:3');await tap('close');await tap('audio');await tap('audio');
 for(let i=0;i<3;i++){await tap('fly:'+i);if(!i)await tap('input:1');await tap('input:0')}
 await tap('quiz:0');await tap('next');await land();await pic('factory');
-for(let i of [1,0,2])await tap('part:'+i);await tap('process');await wait(260);assert.match(await p.locator('#preview').innerText(),/failed/);
-await tap('remove:0');await tap('part:1');await tap('process');await tap('quiz:1');await tap('next');await land();await pic('ice');
-for(let [i,t] of ['keyword','integer','text','date'].entries()){
- for(let n=0;n<4&&await loc('dial:'+i).innerText()!==t;n++)await tap('dial:'+i)
-}
-await tap('index');await tap('quiz:2');await tap('next');await land();
-await tap('query');await p.selectOption('#threshold','70');await p.selectOption('#group','zone');await tap('query');await pic('stars');
+for(let k of ['conv','dis1','low'])await tap('part:'+k);await tap('process');await wait(260);assert.match(await p.locator('#preview').innerText(),/jammed/);
+await tap('remove:0');await tap('part:conv');await tap('process');await tap('quiz:0');await tap('next');await land();await pic('ice');
+for(let [f,t] of Object.entries({zone:'keyword',temp_c:'integer',message:'text','@timestamp':'date'}))await p.selectOption('[data-field="'+f+'"]',t)
+await tap('index');await tap('quiz:0');await tap('next');await land();
+await tap('block:w70');await tap('block:cz');await tap('query');await pic('stars');
 let winner=await p.evaluate(()=>[...document.querySelectorAll('#bars div')].find(d=>d.firstChild.textContent==='3').lastChild.textContent);
 await tap('dispatch:'+['north','east','west'].indexOf(winner));await tap('quiz:0');await tap('next');await land();
-await tap('wire');await tap('target:1');await tap('target:0');await pic('cable');await tap('wire');await tap('wire');await tap('wire');await tap('quiz:1');await tap('next');await land();
+await tap('target:1');await tap('target:0');await pic('cable');await tap('wire');await tap('predict:0');await tap('wire');await tap('wire');await tap('quiz:0');await tap('next');await land();
 await pic('rush');await tap('pause');await tap('pause');
 for(let i=0;i<5;i++){
  const opts=await p.locator('[data-a^="repair:"]').allInnerTexts();
