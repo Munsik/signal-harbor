@@ -69,9 +69,9 @@ window.extraGame=i=>{if(i<2)legacy(i?'storm':'original');else{cleanup();page='dr
 const ribbons=ko?['숲의 정찰대원','파이프라인 기술자','금고지기','하늘의 감시자','중계소장']:['Forest Scout','Pipeline Smith','Vault Keeper','Sky Watcher','Relay Chief']
 function ceremony(){
  if(!career().won)return
- info('Harbor Captain',`<div class="royal heroBadge"><canvas id="trophy" width="400" height="113" aria-label="Your golden rescue cutter"></canvas><h2>All stations are back online</h2><p>Nine stages. Fifteen missions. One coast reunited.</p><b>${specialties[pilotId()][0]} · ${score()} XP</b></div>
- <p>“You got everyone home. Look at those lights, Captain.” — Mira</p><div class="summaryBox">Your golden cutter is ready for its first rescue. Earn more stars to update your badge.</div>
- ${B('View captain badge · PNG','badge','qp hot')}${B(T('Sail the golden cutter','황금 구조선 타기'),'map','qp')}${B(T('Route','항로'),'map','qp')}`)
+ info(T('Harbor Captain','선장 취임'),`<div class="royal heroBadge"><canvas id="trophy" width="400" height="113" aria-label="${T('Your golden rescue cutter','황금 구조선')}"></canvas><h2>${T('All stations are back online','모든 기지가 다시 켜졌어요')}</h2><p>${T('Nine stages. Fifteen missions. One coast back online.','9개 스테이지, 15개 임무를 마치고 해안 전체를 되살렸어요.')}</p><b>${specialties[pilotId()][0]} · ${score()} XP</b></div>
+ <p>${T('“You got everyone home. Look at those lights, Captain.” — Mira','“모두 무사히 돌아왔어요. 저 불빛 좀 보세요, 선장님.” — 미라')}</p>${captainSummary()}
+ ${B(T('Make captain certificate','선장 인증서 만들기'),'badge','qp hot')}${B(T('Sail the golden cutter','황금 구조선 타기'),'map','qp')}${B(T('Route','항로'),'map','qp')}`)
  let t0=performance.now()
  const trophy=$('trophy')
  function showBoat(now){
@@ -176,6 +176,7 @@ function quiz(i,btn){
  if(!ok){$('qfeedback').textContent=T('Try again. ','다시 시도하세요. ')+m[5];chime('warn');return}
  let fresh=!(stars>>current&1);stars|=1<<current;save('fieldStars',stars);root.querySelector('.qstamp b').textContent=score()+' XP';
  $('qfeedback').textContent=fresh?'★ Correct! +25 XP':'★ Correct! Star already collected.';
+ $('qfeedback').insertAdjacentHTML('afterend',proofBox(sideProof.island[current][1],'https://www.elastic.co/docs/'+sideProof.island[current][0]));
  dlg.querySelectorAll('.answer').forEach(b=>b.disabled=true);chime('cell')
 }
 function forest(){
@@ -477,7 +478,7 @@ function results(ok){
  let s=state;s.finished=true;cancelAnimationFrame(raf);let pts=s.n*100+Math.floor(s.t)*10+s.lives*50,f=s.deck[s.n]||s.deck[4];
  let previous=champ;if(ok){champ=Math.max(champ,pts);save('blackout',champ);hear(13)}else speech?.pause();
  chime(ok?'won':'lost');$('pauseDrill').hidden=true;$('battery').style.width=ok?'100%':'0%';
- $('blast').innerHTML=vista(ok?5:f[0])+`<div class="workpad"><h2>${ok?'Power restored!':s.lives?'Time ran out':'All fuses blown'}</h2><p>${ok?fieldVoice[13]:f[5]}</p><h3>${ok?T(pts+' points · Best '+champ,pts+'점 · 최고 기록 '+champ+'점'):'Systems online · '+s.n+' / 5'}</h3>${B('Play again','blitz','hot')}${ok?'':B(T('Practice at '+island[f[0]][0],island[f[0]][0]+'에서 연습하기'),'enter:'+f[0])}${B(T('Route','항로'),'map')}</div>`;
+ $('blast').innerHTML=vista(ok?5:f[0])+`<div class="workpad"><h2>${ok?'Power restored!':s.lives?'Time ran out':'All fuses blown'}</h2><p>${ok?fieldVoice[13]:f[5]}</p>${ok||faults.indexOf(f)<0?'':proofBox(sideProof.faults[faults.indexOf(f)][1],'https://www.elastic.co/docs/'+sideProof.faults[faults.indexOf(f)][0])}<h3>${ok?T(pts+' points · Best '+champ,pts+'점 · 최고 기록 '+champ+'점'):'Systems online · '+s.n+' / 5'}</h3>${B('Play again','blitz','hot')}${ok?'':B(T('Practice at '+island[f[0]][0],island[f[0]][0]+'에서 연습하기'),'enter:'+f[0])}${B(T('Route','항로'),'map')}</div>`;
  $('restored').textContent=s.n+' / 5 online';$('response').textContent=ok?s.feedback:s.lives?f[5]:s.feedback
  if(ok){
   root.querySelector('.qstamp b').textContent=score()+' XP'

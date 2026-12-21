@@ -1,33 +1,33 @@
 // Text only. Product names, code and identifiers are shared by the two locales.
 const englishRadio=Object.fromEntries(Object.entries(radioLines).map(([k,v])=>[k,v[1]]))
 const radioKo=[
-['배에 있는 서버에서 로그를 수집하려면 무엇을 설치해야 할까요?','Elastic Agent는 서버에서 이벤트를 수집해 미리 지정한 곳으로 보냅니다.'],
-['수집한 로그를 어디에서 색인하고 검색하나요?','Elasticsearch가 로그를 저장하고 검색할 수 있도록 색인합니다.'],
-['구조 요청 현황을 대시보드로 보려면 어떤 앱을 열어야 할까요?','Kibana에서 Elasticsearch의 데이터를 대시보드로 시각화합니다.'],
-['Fleet으로 관리하는 Agent는 어디에 체크인하나요?','Fleet Server가 정책을 전달합니다. 이벤트 전송 경로는 따로 설정합니다.'],
-['Elasticsearch에 직접 연결할 수 없다면 어디로 로그를 보낼까요?','두 네트워크와 통신하는 Logstash를 중계 지점으로 쓸 수 있습니다.'],
-['지금은 10시입니다. 9시 20분 기록이 보이는 가장 짧은 범위는?','40분 전 이벤트입니다. 보기 중 최근 1시간에만 포함됩니다.'],
-['복제본 한 개만 할당되지 않았습니다. 클러스터 상태는?','기본 샤드는 모두 할당됐지만 복제본 일부가 할당되지 않으면 Yellow입니다.'],
-['A 노드에 기본 샤드가 있습니다. B도 사용 가능하다면 복제본은 어디에 둘까요?','기본 샤드와 그 복제본은 서로 다른 노드에 배치됩니다.'],
-['새 로그가 검색에 늦게 보여도 괜찮습니다. 색인 속도를 높이려면?','refresh 간격을 늘리면 작업량이 줄 수 있지만 새 문서가 검색되기까지 더 오래 걸립니다.'],
-['부표 ID ‘B-17’을 통째로 검색하려면 어떤 타입을 써야 할까요?','keyword는 기본적으로 식별자 전체를 하나의 값으로 색인합니다.'],
-['항해 일지에서 단어를 검색하려면 어떤 타입이 좋을까요?','text는 분석기를 거쳐 검색할 수 있는 토큰으로 나뉩니다.'],
-['ISO 형식의 시각을 저장하고 기간별로 조회하려면 어떤 타입이 좋을까요?','date는 시간 비교와 날짜 연산을 지원합니다.'],
-['‘east 93 HOT’처럼 형식이 일정한 로그를 나눌 프로세서는?','dissect는 패턴과 구분자에 맞춰 필드를 추출합니다.'],
-['문자열 “93”을 정수로 바꿀 프로세서는?','convert에서 type을 integer로 지정하면 정수로 변환합니다.'],
-['EAST와 East를 모두 east로 바꿔 주는 프로세서는?','lowercase로 색인 전에 대소문자를 통일합니다.'],
-['온도 t가 70 이상인 행만 남기려면?','WHERE는 조건에 맞는 행을 남깁니다. >=는 기준값 70도 포함합니다.'],
-['STATS n = COUNT(*) 뒤에 무엇을 붙이면 구역별로 집계할까요?','BY zone으로 같은 구역을 묶어서 개수를 셉니다.'],
-['건수 n이 가장 많은 구역부터 보려면?','건수 n을 내림차순(DESC)으로 정렬하면 가장 큰 값이 먼저 나옵니다.'],
-['keyword 필드에서 ID가 정확히 일치하는 문서를 찾는 쿼리는?','term은 색인된 용어를 찾습니다. exists는 색인된 값이 있는지만 확인합니다.'],
-['text 필드를 검색할 때 입력한 검색어를 분석하는 쿼리는?','match는 text 필드 검색 시 입력을 분석합니다. term은 분석 없이 용어를 찾습니다.'],
-['항구 이름 전체로 묶어 집계하려면 어떤 필드를 쓸까요?','port.keyword에는 항구 이름 전체가 들어가므로 정확한 이름 단위로 집계할 수 있습니다.'],
-['Agent가 체크인할 때 새 정책을 전달하는 서비스는?','Fleet Server가 체크인한 Agent에 새 정책을 전달합니다.'],
-['Agent와 Elasticsearch 사이에서 이벤트를 전달할 수 있는 도구는?','Logstash를 서로 다른 네트워크 사이의 중계 지점으로 사용할 수 있습니다.'],
-['Agent의 출력을 Elasticsearch로 설정하면 로그는 어디로 갈까요?','이벤트는 Elasticsearch로 전송되고 체크인은 Fleet Server가 담당합니다.'],
-['피해 규모가 큰 순서로 정렬했습니다. 첫 항구만 남기려면?','LIMIT 1은 첫 행만 남깁니다. KEEP은 열을 선택합니다.'],
-['고온 이벤트만 세려면 STATS 앞에 어떤 명령을 쓸까요?','WHERE로 먼저 행을 걸러낸 뒤 STATS로 집계합니다.'],
-['기본 샤드 한 개가 할당되지 않았습니다. 클러스터 상태는?','기본 샤드가 하나라도 할당되지 않으면 Red입니다. 복제본만 할당되지 않은 경우는 Yellow입니다.']
+['배에 있는 서버에서 로그를 수집하려면 무엇을 설치해야 할까요?','Elastic Agent는 서버에서 이벤트를 수집해 지정한 곳으로 보내요.'],
+['수집한 로그를 어디에서 색인하고 검색하나요?','Elasticsearch가 로그를 저장하고 검색할 수 있게 색인해요.'],
+['구조 요청 현황을 대시보드로 보려면 어떤 앱을 열어야 할까요?','Kibana에서 Elasticsearch 데이터를 대시보드로 시각화해요.'],
+['Fleet으로 관리하는 Agent는 어디에 체크인하나요?','Fleet Server가 정책을 전달해요. 이벤트 전송 경로는 따로 설정해요.'],
+['Elasticsearch에 직접 연결할 수 없다면 어디로 로그를 보낼까요?','두 네트워크에 모두 닿는 Logstash를 중계 지점으로 쓸 수 있어요.'],
+['지금은 10시입니다. 9시 20분 기록이 보이는 가장 짧은 범위는?','40분 전 이벤트라서 보기 중에는 최근 1시간에만 들어가요.'],
+['복제본 한 개만 할당되지 않았습니다. 클러스터 상태는?','기본 샤드는 모두 할당됐고 복제본 일부만 빠졌다면 Yellow예요.'],
+['A 노드에 기본 샤드가 있습니다. B도 사용 가능하다면 복제본은 어디에 둘까요?','Elasticsearch는 복제본을 기본 샤드와 같은 노드에 두지 않아요.'],
+['새 로그가 검색에 늦게 보여도 괜찮습니다. 색인 속도를 높이려면?','refresh 간격을 늘리면 색인 부담이 줄 수 있지만 새 문서가 검색되기까지 더 오래 걸려요.'],
+['부표 ID ‘B-17’을 값 하나로 그대로 검색하려면 어떤 타입을 써야 할까요?','keyword는 기본적으로 ID 전체를 값 하나로 색인해요.'],
+['항해 일지에서 단어를 검색하려면 어떤 타입이 좋을까요?','text는 분석기를 거쳐 검색할 수 있는 단어 단위로 나뉘어요.'],
+['ISO 형식의 시각을 저장하고 기간별로 조회하려면 어떤 타입이 좋을까요?','date 필드로 시간 범위 검색과 날짜 연산을 할 수 있어요.'],
+['‘east 93 HOT’처럼 형식이 일정한 로그를 나눌 프로세서는?','dissect는 패턴과 구분자에 맞춰 필드를 추출해요.'],
+['문자열 “93”을 정수로 바꿀 프로세서는?','convert에서 type을 integer로 지정하면 정수로 바뀌어요.'],
+['EAST와 East를 모두 east로 바꿔 주는 프로세서는?','lowercase로 색인 전에 대소문자를 통일해요.'],
+['온도 t가 70 이상인 행만 남기려면?','WHERE는 조건에 맞는 행만 남겨요. >=는 기준값 70도 포함해요.'],
+['STATS n = COUNT(*) 뒤에 무엇을 붙이면 구역별로 집계할까요?','BY zone으로 같은 구역끼리 묶어서 개수를 세요.'],
+['건수 n이 가장 많은 구역부터 보려면?','건수 n을 내림차순(DESC)으로 정렬하면 가장 큰 값이 먼저 나와요.'],
+['keyword 필드에서 ID가 정확히 일치하는 문서를 찾는 쿼리는?','term은 색인된 값과 정확히 일치하는지 봐요. exists는 값이 있는지만 확인해요.'],
+['text 필드를 검색할 때 입력한 검색어를 분석하는 쿼리는?','match는 text 필드를 검색할 때 입력한 검색어를 분석해요. term은 분석하지 않아요.'],
+['항구 이름 전체로 묶어 집계하려면 어떤 필드를 쓸까요?','port.keyword에는 항구 이름 전체가 들어 있어서 이름 단위로 집계할 수 있어요.'],
+['Agent가 체크인할 때 새 정책을 전달하는 서비스는?','Fleet Server가 체크인한 Agent에 새 정책을 보내요.'],
+['Agent와 Elasticsearch 사이에서 이벤트를 전달할 수 있는 도구는?','Logstash를 서로 다른 네트워크 사이의 중계 지점으로 쓸 수 있어요.'],
+['Agent의 출력을 Elasticsearch로 설정하면 로그는 어디로 갈까요?','이벤트는 Elasticsearch로 가고 체크인은 Fleet Server가 맡아요.'],
+['피해 규모가 큰 순서로 정렬했습니다. 첫 항구만 남기려면?','LIMIT 1은 첫 행만 남겨요. KEEP은 열을 고르는 명령이에요.'],
+['고온 이벤트만 세려면 STATS 앞에 어떤 명령을 쓸까요?','WHERE로 먼저 행을 거른 뒤 STATS로 집계해요.'],
+['기본 샤드 한 개가 할당되지 않았습니다. 클러스터 상태는?','기본 샤드가 하나라도 할당되지 않으면 Red예요. 복제본만 빠졌다면 Yellow예요.']
 ]
 const optionKo={'Last hour':'최근 1시간','Last 15 min':'최근 15분','Last 30 min':'최근 30분','Node B':'B 노드','Node A':'A 노드','No replica allowed':'복제 불가','Refresh less often':'refresh 간격 늘리기','Refresh more often':'refresh 간격 줄이기','Refresh on every write':'쓰기마다 refresh'}
 const captions={mayday:'메이데이! 메이데이! 여기는 여객선 7호. 배에 물이 들어옵니다!',launch:'7호, 들립니다! 조금만 버티세요!',night:'메이데이! 불이 다 꺼졌어요. 들리나요?',last:'메이데이! 방파제가 무너졌어요! 살려 주세요!',ready:'배가 보입니다. 조금만 버티세요!',up:'위쪽에 뗏목이 보여요!',mid:'가운데에 뗏목이 있어요!',low:'아래쪽에 뗏목이 보여요!',reef:'암초다! 방향 전환!',rocks:'바위 조심!',cell:'에너지 셀을 잡아요!',winch:'줄을 잡았어요!',aboard:'구조 성공! 계속 가요!',safe:'한 명 구조했어요!',miss:'잠깐만요! 돌아와요!',close:'파도가 코앞이에요! 부스트!',hit:'충돌했어요!',charge:'부스트 준비 완료!',bridge:'연결 복구!',wrong:'연결이 끊어졌어요!',storm:'충격에 대비하세요!',final:'거의 다 왔어요!',win:'해냈군요! 고맙습니다!',fail:'연락이 끊겼습니다. 구조 2호, 응답하라.',return:'항구로 돌아와요. 한 번 더 출동해야 합니다.',alert3:'메이데이! 협만이 얼어붙고 있어요!',alert4:'메이데이! 화산재가 배 위로 쏟아져요!',alert5:'메이데이! 물이 차올라요!',alert6:'메이데이! 안개 속에서 선단을 놓쳤어요!',alert7:'메이데이! 암초가 바로 앞이에요!',alert8:'메이데이! 마지막 여객선이 갇혔어요!',ring:'금빛 링을 통과해요!',crate:'보급 상자! 잡아요!',wall:'큰 파도다! 지금 부스트!',ace:'해안 전역이 정상입니다. 돌아오신 걸 환영합니다, 선장님!'}
@@ -145,7 +145,7 @@ Fly the crown flag on a gold cutter.|황금 구조선에 왕관 깃발 장착
 Rescue patches|구조 휘장
 Clear five islands, nine patrols and Blackout to earn your gold cutter and captain badge. Each clear grants 100 XP. Bonus stars add 25 XP once. Your log stays in this browser.|아홉 번의 구조 임무를 마치고 섬 다섯 곳과 항구의 전력까지 복구하면 황금 구조선과 선장 배지를 받습니다. 임무마다 100 XP, 별 하나당 25 XP를 처음 한 번만 받습니다. 기록은 이 브라우저에 저장됩니다.
 Golden cutter equipped on every patrol.|이제 어느 항로에서든 황금 구조선을 타고 출동해요.
-View captain badge · PNG|선장 배지 보기 · PNG
+Make captain certificate|선장 인증서 만들기
 All stations are back online|모든 관측소가 다시 연결됐어요!
 Nine stages. Fifteen missions. One coast reunited.|스테이지 9개, 임무 15개를 완수해 해안 전체를 복구했습니다.
 “You got everyone home. Look at those lights, Captain.” — Mira|“모두 무사히 돌아왔어요. 저 불빛 좀 보세요, 선장님.” — 미라
@@ -256,7 +256,7 @@ function localText(x){
 if(ko){
  const translateNode=n=>{
   if(n.nodeType===3){
-   if(!n.parentElement||n.parentElement.closest('script,style,code,pre,option,svg,.terminal'))return
+   if(!n.parentElement||n.parentElement.closest('script,style,code,pre,option,svg,.terminal,.proof'))return
    const value=localText(n.data);if(value!==n.data)n.data=value
   }else if(n.nodeType===1)n.childNodes.forEach(translateNode)
  }
