@@ -261,11 +261,12 @@ function forest(){
   c.clearRect(0,0,760,472);
   if(d>1){c.beginPath();c.moveTo(f.x*7.6,f.y*4.72);c.lineTo(f.tx*7.6,f.ty*4.72);c.lineWidth=3;c.strokeStyle='#fff9a2';c.setLineDash([6,6]);c.stroke()}
   for(let j=0;j<f.orbs;j++){
-   let t=f.clock*f.speed,x=22+j*(56/Math.max(1,f.orbs-1))+Math.cos(t*1.2+j*1.7)*6,y=54+26*Math.sin(t*1.65+j*2.1);
+   // Orbs stay above the launch pad, so a reset never lands Pip in a hit loop.
+   let t=f.clock*f.speed,x=22+j*(56/Math.max(1,f.orbs-1))+Math.cos(t*1.2+j*1.7)*6,y=49+21*Math.sin(t*1.65+j*2.1);
    c.save();c.translate(x*7.6,y*4.72);c.shadowBlur=15;c.shadowColor='#fa4f77';c.fillStyle='#8e1841';c.beginPath();c.arc(0,0,17+Math.sin(f.clock*9)*2,0,Math.PI*2);c.fill();c.font='bold 21px sans-serif';c.fillStyle='#ffe577';c.fillText('⚡',-11,8);c.restore();
    if(Math.hypot(f.x-x,(f.y-y)*.62)<4&&f.clock>(f.shield||0)){
     f.shield=f.clock+1.2;f.charge-=25;chime('hit');$('pilot').classList.add('zap');setTimeout(()=>$('pilot')?.classList.remove('zap'),400);
-    if(f.charge<=0){Object.assign(f,{x:49,y:79,tx:49,ty:79,charge:100});tip(T('Battery empty. Pip is back at the launch pad. Connected towers stay online.','배터리가 떨어져서 Pip이 출발점으로 돌아왔어요. 연결한 관측탑은 그대로예요.'),true)}
+    if(f.charge<=0){Object.assign(f,{x:49,y:79,tx:49,ty:79,charge:100,shield:f.clock+2});tip(T('Battery empty. Pip is back at the launch pad. Connected towers stay online.','배터리가 떨어져서 Pip이 출발점으로 돌아왔어요. 연결한 관측탑은 그대로예요.'),true)}
    }
   }
   const left=Math.max(0,f.storm-f.clock);
