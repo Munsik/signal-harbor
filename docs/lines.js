@@ -151,8 +151,8 @@ const radioLines={
  ],
  "q5": [
   "Mira",
-  "Find the missing event. Pick a time window.",
-  2.54
+  "Which field does the time filter use?",
+  2.36
  ],
  "q6": [
   "Mira",
@@ -336,8 +336,8 @@ const radioLines={
  ],
  "q32": [
   "Mira",
-  "The report is twenty two minutes old. Pick the shortest window.",
-  3.83
+  "What's the default time range?",
+  2.09
  ],
  "q33": [
   "Mira",
@@ -471,8 +471,8 @@ const radioLines={
  ],
  "q59": [
   "Mira",
-  "The event is eight minutes old. Pick the shortest window.",
-  3.28
+  "The time filter does nothing. What's missing?",
+  2.71
  ],
  "q60": [
   "Mira",

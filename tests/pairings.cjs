@@ -10,8 +10,15 @@ const script=[
  slice('field/quest','const faults=','function rushInfo'),
  slice('field/quest','const rules=','function runRush'),
  slice('field/quest','const zones=','function enter'),
- slice('field/quest','const types=','function vault'),
- slice('field/quest','function quiz(','function forest'),
+ slice('field/quest','const levelOf=','let clockTimer'),
+ slice('field/quest','const vaultFields=','const typeSets='),
+ slice('field/quest','const procs=','function factory('),
+ slice('field/quest','function diff(','function runLine('),
+ slice('field/quest','const blocks=','function dome('),
+ slice('field/quest','function same(','function query('),
+ slice('field/quest','const relayPlans=','function relay('),
+ slice('field/quest','function quiz(','// Each island has three levels'),
+ slice('field/quest','const isleQuiz=','const hintsFor='),
  slice('field/quest','function repair(','function results'),
  slice('field/quest','function newWaveRush()','function updateRace()'),
  slice('field/quest','const shuffle=','const docs='),
@@ -19,10 +26,9 @@ const script=[
  slice('game','function quiz(ans','function finish(').replace('function quiz','function academyCheck')
 ].join('\n')
 function validate(){
- const lanes=['Elastic Agent','Elasticsearch','Kibana','Fleet Server','Logstash',ko?'최근 1시간':'Last hour','Yellow',ko?'B 노드':'Node B',ko?'refresh 간격 늘리기':'Refresh less often','keyword','text','date','dissect','convert','lowercase','WHERE t >= 70','BY zone','SORT n DESC','term','match','port.keyword','Fleet Server','Logstash','Elasticsearch','LIMIT 1','WHERE','Red']
- const shore=ko?['기상 로그 입력 비활성화','아직 temp_c 필드가 없다','keyword 필드','화면에 보이는 결과','Agent → Fleet Server']:['Disable the weather log input','temp_c does not exist yet','A keyword field','The results on screen','Agent to Fleet Server']
+ const lanes=['Elastic Agent','Elasticsearch','Kibana','Fleet Server','Logstash',ko?'data view 시간 필드':'Data view time field','Yellow',ko?'B 노드':'Node B',ko?'refresh 간격 늘리기':'Refresh less often','keyword','text','date','dissect','convert','lowercase','WHERE t >= 70','BY zone','SORT n DESC','term','match','port.keyword','Fleet Server','Logstash','Elasticsearch','LIMIT 1','WHERE','Red']
  const grid=[...(ko?['Agent 로그 입력 켜기','로그 입력 파일 경로','dissect로 분리','zone을 소문자로 변환']:['Enable an Elastic Agent log input','The file path in the log input','Dissect the message','Lowercase the zone']),'date','integer','WHERE temp_c >= 70','STATS n = COUNT(*) BY zone','Fleet Server','Elasticsearch']
- const extras=ko?['아니요','Elasticsearch에','아니요','아니요','SORT 다음 LIMIT','Yellow','아니요','Refresh','색인 속도와 검색 반영 시간 측정']:['No','In Elasticsearch','No','No','SORT, then LIMIT','Yellow','No','Refresh','Measure speed and search visibility']
+ const extras=ko?['아니요','Elasticsearch에','아니요','아니요','SORT 다음 LIMIT','Yellow','아니요','Refresh','30s처럼 refresh 간격 늘리기']:['No','In Elasticsearch','No','No','SORT, then LIMIT','Yellow','No','Refresh','A longer refresh interval, like 30s']
  assert.equal(calls.length,27);assert.equal(faults.length,10);assert.equal(quizzes.length,9)
  let total=0,deck=new Set()
  for(let q=0;q<27;q++){
@@ -49,12 +55,42 @@ function validate(){
   }
  }
  assert.equal(total,972);assert.equal(deck.size,162)
+ // Island bonus checks: one per level, the answer is listed first and shuffled on screen.
  for(current=0;current<5;current++){
-  let m=island[current];assert.equal(m[10][m[11]],shore[current]);assert.ok(m[9]&&m[7]&&m[8])
-  for(let j=0;j<3;j++){
-   stars=0;quiz(j,button);assert.equal(!!stars,m[10][j]===shore[current])
+  let m=island[current];assert.ok(m[7]&&m[8]);assert.equal(isleQuiz[current].length,3)
+  for(const qz of isleQuiz[current]){
+   assert.ok(qz[0]&&qz[2]&&qz[3]);assert.equal(new Set(qz[1]).size,3)
+   for(let j=0;j<3;j++){stars=0;state={quiz:qz};quiz(j,{...button});assert.equal(!!stars,j===0)}
   }
  }
+ // Factory: each level's recipe turns all nine raw lines into the target. Decoys, gaps and swaps break it.
+ for(let z=1;z<=3;z++){memory.hotZone=z
+  for(let lv=1;lv<=3;lv++){state={level:lv};const [need,decoy]=recipes[lv-1]
+   for(let k=0;k<9;k++){
+    const raw=rawLine(k),good=pipe(raw,need);assert.equal(good.fail,undefined);assert.equal(diff(good.d,goalDoc(k)),'')
+    assert.equal(typeof good.d.temp_c,'number');assert.equal(good.d.zone,good.d.zone.toLowerCase())
+    for(const extra of decoy){const out=pipe(raw,[...need,extra]);assert.ok(out.fail!=null||diff(out.d,goalDoc(k)))}
+    assert.notEqual(pipe(raw,[...need].reverse()).fail,undefined)
+   }
+   // Leaving out any step breaks at least one of the nine lines, which is what Run checks.
+   for(let n=0;n<need.length;n++)assert.ok([...Array(9).keys()].some(k=>{const out=pipe(rawLine(k),need.filter((_,j)=>j!==n));return out.fail!=null||diff(out.d,goalDoc(k))}))
+  }
+ }
+ // Vault: every field type matches the job written on its row.
+ assert.equal(vaultFields.map(f=>f[0]+':'+f[1]).join(','),'zone:keyword,temp_c:integer,message:text,@timestamp:date,location:geo_point,online:boolean,sensor_id:keyword,wind_ms:float')
+ // Star Dome: the intended queries return one clear answer, and common slips are caught.
+ for(let z=1;z<=3;z++)for(let set=0;set<40;set++){memory.hotZone=z;memory.sampleSet=set*251
+  const [one,two,three]=domeMissions.map(m=>esql(m[1]))
+  assert.equal(one.rows.length,2);assert.equal(Math.max(...one.rows.map(r=>r.alerts)),3)
+  assert.equal(two.rows.length,1);assert.equal(two.rows[0].alerts,3);assert.equal(two.rows[0].zone,zones[z-1].toLowerCase())
+  assert.equal(three.rows.length,1);const avgs=esql(['az']).rows.map(r=>r.avg_t).sort((a,b)=>b-a);assert.ok(avgs[0]>avgs[1],'unique hottest average')
+  assert.ok(esql(['w70','cz','l1','sd']).unsorted);assert.notEqual(esql(['cz','w70']).error,undefined);assert.notEqual(esql(['sd','cz']).error,undefined)
+  domeMissions.forEach((m,i)=>assert.equal(judge(m[1],i+1),''))
+  for(const [list,lv] of [[['w70x','cz'],1],[['w70','cs'],1],[['w70','cz','sa','l1'],2],[['w70','cz','l1','sd'],2],[['w70','cz','sd'],2],[['w70','az','sad','l1'],3],[['cz','sd','l1'],3],[['az','l1','sad'],3]])assert.ok(judge(list,lv),list.join(' '))
+ }
+ // Echo Dunes: event output and check-in go where the docs say, and each drill has one answer.
+ relayPlans.forEach((p,i)=>{assert.equal(p.dest[p.want[1]],'Fleet Server');assert.equal(p.dest[p.want[0]],i?'Logstash':'Elasticsearch');p.checks.forEach(c=>{assert.equal(c[1].length,3);assert.equal(c[2],0)})})
+ assert.deepEqual([1,2,3].map(lv=>levelOf(0)),[1,1,1]);memory.isleClears0=2;assert.equal(levelOf(0),3)
  for(level=0;level<9;level++){
   let m=quizzes[level];assert.ok(refs[docs[level]]&&m[3]);assert.equal(m[1][m[2]],extras[level])
   for(let k=0;k<2;k++){bonus=0;academyCheck(k);assert.equal(!!bonus,m[1][k]===extras[level])}
@@ -73,8 +109,7 @@ function validate(){
   const pass=[v=>v.t>=70,v=>v.t<40,v=>v.zone==='east'&&v.t>=70][state.round]
   assert.equal(state.pack.filter(pass).length,1);assert.ok(pass(state.pack[state.goal]))
  }
- assert.equal(fields.map((k,i)=>k+':'+types[correct[i]]).join(','),'zone:keyword,temp_c:integer,message:text,@timestamp:date')
- for(let z=1;z<=3;z++){
+  for(let z=1;z<=3;z++){
   memory.hotZone=z
   for(let x of samples()){
    assert.equal(process(x,[1,0,2]),null);assert.equal(process(x,[2,1,0]),null)
@@ -90,7 +125,7 @@ function validate(){
   assert.equal(career().won,expect.every(Boolean))
   expect.forEach((v,i)=>{assert.equal(cleared(i),v);assert.equal(canSail(i),i<sea||i===nextStage())})
  }
- console.log(ko?'KO':'EN',total,'radio submissions,',cases,'blackout submissions, 15 island choices, 18 academy choices, 120 Rush waves, 640 saves OK')
+ console.log(ko?'KO':'EN',total,'radio submissions,',cases,'blackout submissions, 45 island choices, 3 pipelines, 3 queries, 3 relays, 18 academy choices, 120 Rush waves, 640 saves OK')
 }
 for(let ko of [false,true]){
  const memory={},node={style:{},classList:{add:()=>{}},insertAdjacentHTML:()=>{}},empty=()=>{}

@@ -6,7 +6,7 @@ const radioKo=[
 ['구조 요청 현황을 대시보드로 보려면 어떤 앱을 열어야 할까요?','Kibana에서 Elasticsearch 데이터를 대시보드로 시각화해요.'],
 ['Fleet으로 관리하는 Agent는 어디에 체크인하나요?','Fleet Server가 정책을 전달해요. 이벤트 전송 경로는 따로 설정해요.'],
 ['Elasticsearch에 직접 연결할 수 없다면 어디로 로그를 보낼까요?','두 네트워크에 모두 닿는 Logstash를 중계 지점으로 쓸 수 있어요.'],
-['지금은 10시입니다. 9시 20분 기록이 보이는 가장 짧은 범위는?','40분 전 이벤트라서 보기 중에는 최근 1시간에만 들어가요.'],
+['Discover는 시간으로 걸러요. 대부분 어떤 필드를 기준으로 할까요?','대부분 data view에 지정한 시간 필드를 기준으로 걸러요.'],
 ['복제본 한 개만 할당되지 않았습니다. 클러스터 상태는?','기본 샤드는 모두 할당됐고 복제본 일부만 빠졌다면 Yellow예요.'],
 ['A 노드에 기본 샤드가 있습니다. B도 사용 가능하다면 복제본은 어디에 둘까요?','Elasticsearch는 복제본을 기본 샤드와 같은 노드에 두지 않아요.'],
 ['새 로그가 검색에 늦게 보여도 괜찮습니다. 색인 속도를 높이려면?','refresh 간격을 늘리면 색인 부담이 줄 수 있지만 새 문서가 검색되기까지 더 오래 걸려요.'],
@@ -29,7 +29,7 @@ const radioKo=[
 ['고온 이벤트만 세려면 STATS 앞에 어떤 명령을 쓸까요?','WHERE로 먼저 행을 거른 뒤 STATS로 집계해요.'],
 ['기본 샤드 한 개가 할당되지 않았습니다. 클러스터 상태는?','기본 샤드가 하나라도 할당되지 않으면 Red예요. 복제본만 빠졌다면 Yellow예요.']
 ]
-const optionKo={'Last hour':'최근 1시간','Last 15 min':'최근 15분','Last 30 min':'최근 30분','Node B':'B 노드','Node A':'A 노드','No replica allowed':'복제 불가','Refresh less often':'refresh 간격 늘리기','Refresh more often':'refresh 간격 줄이기','Refresh on every write':'쓰기마다 refresh'}
+const optionKo={'Data view time field':'data view 시간 필드','Indexing time':'색인된 시각','Agent start time':'Agent 시작 시각','Last hour':'최근 1시간','Last 15 min':'최근 15분','Last 30 min':'최근 30분','Node B':'B 노드','Node A':'A 노드','No replica allowed':'복제 불가','Refresh less often':'refresh 간격 늘리기','Refresh more often':'refresh 간격 줄이기','Refresh on every write':'쓰기마다 refresh'}
 const captions={mayday:'메이데이! 메이데이! 여기는 여객선 7호. 배에 물이 들어옵니다!',launch:'7호, 들립니다! 조금만 버티세요!',night:'메이데이! 불이 다 꺼졌어요. 들리나요?',last:'메이데이! 방파제가 무너졌어요! 살려 주세요!',ready:'배가 보입니다. 조금만 버티세요!',up:'위쪽에 뗏목이 보여요!',mid:'가운데에 뗏목이 있어요!',low:'아래쪽에 뗏목이 보여요!',reef:'암초다! 방향 전환!',rocks:'바위 조심!',cell:'에너지 셀을 잡아요!',winch:'줄을 잡았어요!',aboard:'구조 성공! 계속 가요!',safe:'한 명 구조했어요!',miss:'잠깐만요! 돌아와요!',close:'파도가 코앞이에요! 부스트!',hit:'충돌했어요!',charge:'부스트 준비 완료!',bridge:'연결 복구!',wrong:'연결이 끊어졌어요!',storm:'충격에 대비하세요!',final:'거의 다 왔어요!',win:'해냈군요! 고맙습니다!',fail:'연락이 끊겼습니다. 구조 2호, 응답하라.',return:'항구로 돌아와요. 한 번 더 출동해야 합니다.',alert3:'메이데이! 협만이 얼어붙고 있어요!',alert4:'메이데이! 화산재가 배 위로 쏟아져요!',alert5:'메이데이! 물이 차올라요!',alert6:'메이데이! 안개 속에서 선단을 놓쳤어요!',alert7:'메이데이! 암초가 바로 앞이에요!',alert8:'메이데이! 마지막 여객선이 갇혔어요!',ring:'금빛 링을 통과해요!',crate:'보급 상자! 잡아요!',wall:'큰 파도다! 지금 부스트!',ace:'해안 전역이 정상입니다. 돌아오신 걸 환영합니다, 선장님!'}
 if(ko){
  calls.forEach((c,i)=>{
@@ -54,15 +54,15 @@ function localIsles(list,voice){
 }
 function localFaults(f){
  const data=[
- ['새 관측탑에 weather.log가 있지만 수집되지 않습니다.','Agent 로그 입력 켜기','원형 차트 추가','인덱스 복제본 수 변경','Agent는 로그 입력에 지정된 파일의 새 줄을 수집합니다.'],
- ['기상 로그 입력을 켰지만 CPU 지표만 들어옵니다. 무엇을 확인할까요?','로그 입력 파일 경로','대시보드 색상','차트 간격','입력이 센서 파일을 가리켜야 합니다.'],
- ['“west 93 HOT” 문자열에서 필드 3개를 추출하려면?','dissect로 분리','한 줄 전체를 정수로 변환','zone부터 소문자로 변환','dissect는 패턴을 이용해 텍스트를 나눕니다.'],
- ['대소문자를 구분하는 keyword 필드에서 NORTH와 North가 구분됩니다. 새 데이터에 어떤 처리를 할까요?','zone을 소문자로 변환','zone을 날짜로 변환','zone 삭제','색인 전에 lowercase로 표기를 통일합니다.'],
+ ['새 관측탑에 weather.log가 있지만 수집되지 않습니다.','Agent 로그 입력 켜기','Kibana data view 만들기','인덱스 복제본 수 변경','Agent는 로그 입력에 지정된 파일의 새 줄을 수집합니다.'],
+ ['기상 로그 입력을 켰지만 CPU 지표만 들어옵니다. 무엇을 확인할까요?','로그 입력 파일 경로','인덱스 refresh 간격','Elasticsearch 출력 호스트','입력이 센서 파일을 가리켜야 합니다.'],
+ ['“west 93 HOT” 문자열에서 필드 3개를 추출하려면?','dissect로 분리','message를 zone으로 rename','zone부터 소문자로 변환','dissect는 패턴을 이용해 텍스트를 나눕니다.'],
+ ['대소문자를 구분하는 keyword 필드에서 NORTH와 North가 구분됩니다. 새 데이터에 어떤 처리를 할까요?','zone을 소문자로 변환','zone을 정수로 변환','zone을 Zone으로 rename','색인 전에 lowercase로 표기를 통일합니다.'],
  ['@timestamp로 시간 범위를 검색할 때 필드 타입은?','date','integer','text','시각에는 date 매핑을 사용합니다.'],
  ['정수 온도를 숫자 범위로 검색할 필드 타입은?','integer','keyword','text','integer는 정수 범위 검색을 지원합니다.'],
  ['70°C 이상만 선택할 필터는?','WHERE temp_c >= 70','WHERE temp_c > 70','WHERE temp_c <= 70','>=는 70도 포함합니다.'],
  ['구역별 이벤트 수를 집계하는 단계는?','STATS n = COUNT(*) BY zone','STATS n = COUNT(*)','WHERE zone == "east"','BY zone으로 구역별로 묶어 집계합니다.'],
- ['관측값은 오지만 모든 Agent가 이전 정책을 사용합니다. 어느 서비스에 체크인하는지 확인해 볼까요?','Fleet Server','Kibana Discover','수집 프로세서','Fleet Server가 체크인과 정책 배포를 담당합니다.'],
+ ['관측값은 오지만 모든 Agent가 이전 정책을 사용합니다. 어느 서비스에 체크인하는지 확인해 볼까요?','Fleet Server','Logstash','ingest 노드','Fleet Server가 체크인과 정책 배포를 담당합니다.'],
  ['Fleet 체크인은 정상입니다. 이 구성에서 관측값을 직접 받는 곳은?','Elasticsearch','Fleet Server','Kibana','이 구성에서 관측값은 Elasticsearch로 전송합니다.']
  ]
  f.forEach((v,i)=>v.splice(1,5,...data[i]))

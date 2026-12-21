@@ -4,9 +4,9 @@ const f=n=>fs.readFileSync(n+'.js','utf8')
 const src=[f('game').slice(f('game').indexOf('const refs='),f('game').indexOf('missions[0].tip=')),...['voyage','patrol','route','motion','lines','field/voice'].map(f),f('local').split('const lexicon')[0],f('alternate'),f('watch')].join('\n')
 const main=()=>{
  const oracle=[
- 'Elastic Agent','Elasticsearch','Kibana','Fleet Server','Logstash',T('Last 30 min','최근 30분'),'Green',T('Node A','A 노드'),T('New logs appear later','검색 반영 지연'),
+ 'Elastic Agent','Elasticsearch','Kibana','Fleet Server','Logstash',T('Last 15 min','최근 15분'),'Green',T('Node A','A 노드'),T('New logs appear later','검색 반영 지연'),
  'keyword','text','date','dissect','convert','lowercase','WHERE w > 40','BY ship','SORT delay ASC','term','match','ship.keyword','Fleet Server','Logstash','Elasticsearch','LIMIT 3','WHERE','Yellow',
- 'Elastic Agent','Elasticsearch','Kibana','Fleet Server','Logstash',T('Last 15 min','최근 15분'),'Red',T('Not yet','아직 불가'),'Refresh','integer','boolean','keyword','dissect','convert','lowercase','WHERE d <= 12','BY port','SORT wind DESC','exists','match_all','notes (text)','Elasticsearch','Logstash','Elasticsearch','LIMIT 5','STATS','Green']
+ 'Elastic Agent','Elasticsearch','Kibana','Fleet Server','Logstash',T('A time field','시간 필드'),'Red',T('Not yet','아직 불가'),'Refresh','integer','boolean','keyword','dissect','convert','lowercase','WHERE d <= 12','BY port','SORT wind DESC','exists','match_all','notes (text)','Elasticsearch','Logstash','Elasticsearch','LIMIT 5','STATS','Green']
  assert.equal(calls.length,81)
  assert.equal(new Set(calls.map(c=>c[0])).size,81)
  for(let i=0;i<calls.length;i++){

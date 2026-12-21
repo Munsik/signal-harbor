@@ -14,7 +14,7 @@ const calls=[
  ['Which app lets the captain see rescue calls on a dashboard?','Kibana','Logstash','Elastic Agent','Kibana displays dashboards backed by Elasticsearch queries.',0],
  ['Which service do Fleet-managed agents check in with?','Fleet Server','Logstash','Discover','Policy check-ins use Fleet Server. Log output travels separately.',2],
  ['Which output can relay logs if Agent can’t reach Elasticsearch directly?','Logstash','Kibana','Fleet Server','Logstash can bridge a restricted route to Elasticsearch.',3],
- ['It’s 10:00. Which is the shortest window that includes 09:20?','Last hour','Last 15 min','Last 30 min','The event is 40 minutes old. The last hour covers it.',4],
+ ['Discover filters by time. Which field does it use in most cases?','Data view time field','Indexing time','Agent start time','In most cases, the time filter uses the time field set in the data view.',4],
  ['Only one replica is unassigned. What color is the cluster status?','Yellow','Green','Red','Yellow means only replica shards are unassigned.',6],
  ['The primary is on node A. Node B is eligible. Where can its replica go?','Node B','Node A','No replica allowed','Copies of a shard must reside on different nodes.',8],
  ['New logs can wait to appear in search. What could speed up indexing?','Refresh less often','Refresh more often','Refresh on every write','A longer refresh interval can reduce indexing work and delay search visibility.',7]

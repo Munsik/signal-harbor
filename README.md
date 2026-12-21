@@ -23,6 +23,7 @@ Open [English](http://127.0.0.1:8781/signal-harbor/?lang=en) or [Korean](http://
 - **Call log** lists every call by topic: what you've found, what you've solved and where to look for the rest. Finishing a topic earns its medal. **Today's watch** gives everyone the same five calls for the day on a 15-second clock. Back-to-back correct answers raise a points multiplier up to ×2, a perfect five earns a bonus, and it keeps your best score, a streak for consecutive days and a result you can copy.
 - Every answer, in the radio review, the call log and the island quizzes, shows the sentence from the official Elastic documentation that states it, with a link to the page.
 - Clearing stage 1 opens **Open Sea**, an endless run with no harbor. Every leg brings a radio call from the whole bank, the water gets faster, and right or wrong answers move the wave a lot. It keeps your best score and longest run, and you can copy the result.
+- Each of the five islands has three levels. The goal card shows what to build and how, a clock runs against a par time, and you earn up to three stars: clear the level, finish without mistakes or hints, and beat the par time. Clearing a level opens the next one. Level 2 and 3 add harder jobs: path patterns for the log input, longer pipelines with decoy processors, eight-field mappings, multi-step ES|QL queries and outage drills with a Logstash bridge. The route shows the stars you have for each island.
 - Keys work by physical position, so E, P, W, S and the number keys respond on a Korean layout or with any IME on.
 - After all 15 missions you can make a captain certificate with your name, accuracy, calls solved and progress per topic. Solving 60% of the bank raises the rank to Commodore, and solving every call makes it Admiral.
 
@@ -59,11 +60,12 @@ node tests/campaign.cjs
 node tests/replays.cjs
 node tests/bank.cjs
 node tests/endless.cjs
+node tests/islands.cjs      # needs jsdom: npm install --no-save jsdom
 python3 tests/pages.py
 python3 tests/release.py
 ```
 
-These checks cover answer keys in both languages, the official-doc quote for every call, how replays pick calls, Today's watch, progression, replay rewards, asset loading at the project path, artwork checksums and audio decoding. The two optional browser scripts in `tests/` require Playwright and Chrome.
+These checks cover answer keys in both languages, the official-doc quote for every call, every island level played through the page, how replays pick calls, Today's watch, progression, replay rewards, asset loading at the project path, artwork checksums and audio decoding. The two optional browser scripts in `tests/` require Playwright and Chrome.
 
 To create a single HTML file for a workshop, run `python3 offline.py signal-harbor-offline.html`. The game and audio are included. External documentation links still need a connection.
 
