@@ -74,3 +74,5 @@ To create a single HTML file for a workshop, run `python3 offline.py signal-harb
 This is an independent learning project. Elastic does not issue a certification for completing the game. For product behavior, see the [Elastic documentation](https://www.elastic.co/docs/).
 
 The English voices were synthesized with [CMU Flite](https://github.com/festvox/flite). The rendering scripts are in [sound/](sound/). After adding calls to the bank, `python3 sound/mix.py --bank` renders only the new radio clips. The map, island backdrops and drone were generated for this project. See [art/provenance.json](art/provenance.json) for the prompts and file checksums. Product names belong to their respective owners. See [Elastic’s trademark guidelines](https://www.elastic.co/legal/trademarks).
+
+The code is released under the [MIT License](LICENSE).

@@ -219,6 +219,7 @@ body.expedition{background-color:#09192e;background-image:radial-gradient(ellips
 #academy .blockRack button:disabled{opacity:.35}
 #academy .qline{display:inline-flex;min-height:28px!important;padding:2px 8px!important;font:14px ui-monospace,Menlo,monospace!important;background:#173252!important;margin:2px 0}
 #academy .qline.bad{border-color:#ff9870!important;color:#ffd0bd!important}
+#academy .resultTable{overflow-x:auto}
 #academy .resultTable table{width:100%;border-collapse:collapse;font:14px ui-monospace,Menlo,monospace}
 #academy .resultTable th,#academy .resultTable td{padding:5px 8px;border-bottom:1px solid #2b4a68;text-align:left}
 #academy .resultTable th{color:#78eacd}

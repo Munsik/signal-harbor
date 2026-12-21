@@ -74,3 +74,5 @@ python3 tests/release.py
 개인이 만든 학습용 게임입니다. 게임을 완료해도 Elastic 공식 자격증이 발급되지는 않습니다. 실제 제품의 동작은 [Elastic 공식 문서](https://www.elastic.co/docs/)에서 확인하세요.
 
 영어 음성은 [CMU Flite](https://github.com/festvox/flite)로 합성했습니다. 음성 생성 코드는 [sound/](sound/)에 있습니다. 문제를 추가한 뒤에는 `python3 sound/mix.py --bank`로 새 무전 음성만 만들 수 있습니다. 지도와 섬 배경, 드론 이미지는 이 게임을 위해 생성했습니다. [art/provenance.json](art/provenance.json)에 프롬프트와 파일 체크섬을 기록했습니다. 각 제품의 상표권은 해당 권리자에게 있습니다. [Elastic 상표 사용 지침](https://www.elastic.co/legal/trademarks)도 참고하세요.
+
+코드는 [MIT License](LICENSE)로 공개합니다.

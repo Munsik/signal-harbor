@@ -30,7 +30,8 @@ const queries=[['w70','cz'],['w70','cz','sd','l1'],['az','sad','l1']]
   if(q('#modal').open)q('#modal').close()
   if(lv===1){w.fieldLanding(i);assert.ok(q('[data-a="lv:2"]').disabled,'Lv 2 starts locked')}else tap('lv:'+lv)
   await sleep(40);assert.ok(q('.goalCard .goalText').textContent.length>20);assert.equal(q('.lvChip.on').dataset.a,'lv:'+lv)
-  if(i===0)for(let k=0;k<3;k++){tap('fly:'+k);await until(()=>btn('input:0'),'tower '+k);if(!k){tap('input:2');slip()}tap('input:0')}
+  if(i===0)for(let k=0;k<3;k++){if(q('#tower'+k).classList.contains('done'))continue;const name=q('#tower'+k).firstChild.textContent
+   tap('fly:'+k);await until(()=>btn('input:0')&&q('#dock b').textContent.startsWith(name),'tower '+k);if(!k){tap('input:2');slip()}tap('input:0')}
   if(i===1){tap('hint');assert.match(q('#coach').textContent,/💡/);tap('part:'+recipes[lv-1][1]);tap('process');await sleep(40);slip();tap('remove:0');for(const k of recipes[lv-1])tap('part:'+k);tap('process')}
   if(i===2){tap('index');slip();for(const s of d.querySelectorAll('#locks select')){s.value=types[s.dataset.field];s.dispatchEvent(new w.Event('change'))}tap('index')}
   if(i===3){tap('block:'+queries[lv-1].at(-1));tap('query');slip();tap('unblock:0');for(const k of queries[lv-1])tap('block:'+k);assert.ok(q('#result table'));tap('query')
