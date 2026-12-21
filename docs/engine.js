@@ -1,3 +1,12 @@
+// Read keys by their physical position so the game works with a Korean (or any other) keyboard layout,
+// Caps Lock or an IME that is composing. e.key would report 'ㄷ' instead of 'e' on a Korean layout.
+const keyCodes={KeyE:'e',KeyP:'p',KeyW:'w',KeyS:'s',Space:' ',Escape:'escape',Enter:'enter',ArrowUp:'arrowup',ArrowDown:'arrowdown',ArrowLeft:'arrowleft',ArrowRight:'arrowright',Digit1:'1',Digit2:'2',Digit3:'3',Numpad1:'1',Numpad2:'2',Numpad3:'3'}
+function gameKey(e){
+ if(keyCodes[e.code])return keyCodes[e.code]
+ return String(e.key||'').toLowerCase()
+}
+// Never treat typing in a text field as a game command.
+function typing(e){const t=e.target;return !!t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName||''))}
 // All units and coefficients below belong to the game, not to an Elastic benchmark.
 const levels=[
  {name:'High tide',loads:[40,40,70,90,90,60,40,10],budget:16,limit:60,slow:false,

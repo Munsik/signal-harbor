@@ -22,6 +22,8 @@ Open [English](http://127.0.0.1:8781/signal-harbor/?lang=en) or [Korean](http://
 - Each route draws its three radio calls from a bank of 119. The first trip asks one version of each of the route's three skills. On replays, a skill you missed comes back first as a different call, then calls you haven't seen, then the ones asked longest ago. Wrong options rotate too. A call you haven't seen before shows NEW, and calls marked ★ are harder and pay 150 extra points.
 - **Call log** lists every call by topic: what you've found, what you've solved and where to look for the rest. Finishing a topic earns its medal. **Today's watch** gives everyone the same five calls for the day on a 15-second clock. Back-to-back correct answers raise a points multiplier up to ×2, a perfect five earns a bonus, and it keeps your best score, a streak for consecutive days and a result you can copy.
 - Every answer, in the radio review, the call log and the island quizzes, shows the sentence from the official Elastic documentation that states it, with a link to the page.
+- Clearing stage 1 opens **Open Sea**, an endless run with no harbor. Every leg brings a radio call from the whole bank, the water gets faster, and right or wrong answers move the wave a lot. It keeps your best score and longest run, and you can copy the result.
+- Keys work by physical position, so E, P, W, S and the number keys respond on a Korean layout or with any IME on.
 - After all 15 missions you can make a captain certificate with your name, accuracy, calls solved and progress per topic. Solving 60% of the bank raises the rank to Commodore, and solving every call makes it Admiral.
 
 The browser stores progress, language and sound settings locally. Saves stay with the browser profile and origin. A new host starts with a separate save. Korean narration is optional on devices with a local Korean voice. Otherwise you’ll hear English radio calls with Korean captions.
@@ -56,6 +58,7 @@ node tests/pairings.cjs
 node tests/campaign.cjs
 node tests/replays.cjs
 node tests/bank.cjs
+node tests/endless.cjs
 python3 tests/pages.py
 python3 tests/release.py
 ```
