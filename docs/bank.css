@@ -60,3 +60,9 @@ dialog .toast{position:absolute;top:12px}
 .dailyBanner.record{background:var(--mint)}
 .nextGoal{color:var(--gold);font-size:14px;margin:4px 0 8px}
 @media(prefers-reduced-motion:reduce){.toast,.toast.out,.dailyBanner{animation:none;opacity:1;transform:translate(-50%,0)}.dailyBanner{transform:none}#radioAlert.request.hard,.dailyFuse.low b{animation:none}}
+/* After the game: a pointer to Engineering Notes */
+.deeper{display:grid;gap:6px;margin:12px 0;padding:12px 14px;border-radius:10px;background:#0f2a3f;border:1px solid #4be8c0;text-align:left}
+.deeper b{color:#aeffe7}
+.deeper p{margin:0;color:#d9e8f7;line-height:1.5}
+.deeper .deeperLink{justify-self:start;padding:8px 12px;border-radius:8px;background:#ffd059;color:#261f13;font-weight:800;text-decoration:none}
+.deeper .deeperLink:hover{background:#ffde82}

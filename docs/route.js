@@ -128,6 +128,13 @@ function primer(i){
 }
 
 // The game runs locally. Product names identify the concepts covered in the missions.
+// Where to go after the game: the author's notes on running the Elastic Stack in production.
+const notesUrl=()=>'https://munsik.github.io/engineering-notes/'+(ko?'':'en/')+'elastic/'
+function deeperBox(){
+ return '<div class="deeper"><b>'+T('Want to go deeper?','더 알고 싶다면')+'</b><p>'+
+ T('Engineering Notes, written by the maker of this game, covers what you decide yourself when you run the Elastic Stack in production: shard design, ingest, alerting, search and more.','이 게임을 만든 사람이 정리한 Engineering Notes에서 shard 설계, 수집, alerting, 검색처럼 Elastic Stack을 실제로 운영할 때 직접 정해야 하는 기준을 더 볼 수 있어요.')+
+ '</p><a class="deeperLink" href="'+notesUrl()+'" target="_blank" rel="noopener noreferrer">'+T('Open Engineering Notes','Engineering Notes 보기')+' ↗</a></div>'
+}
 function aboutGame(){
  const safe='target="_blank" rel="noopener noreferrer"'
  const notice=['Elasticsearch','Kibana','Logstash'].map(n=>'<p>'+n+' is a trademark of elasticsearch B.V., registered in the U.S. and in other countries.</p>').join('')
@@ -135,7 +142,7 @@ function aboutGame(){
  T('The missions simulate parts of the Elastic Stack with sample data. They never connect to a live cluster.','게임 속 로그는 예시 데이터입니다. 일부 기능을 게임에 맞게 단순화했으며 실제 클러스터에는 연결하지 않습니다.')+'</p><p>'+
  (persistent?T('This browser saves completed missions, scores and settings. Clearing site data erases your progress.','임무 완료 기록과 점수, 설정은 이 브라우저에만 저장됩니다. 사이트 데이터를 지우면 기록도 사라집니다.'):storageNotice())+'</p><p>'+
  T('The campaign and practice drills include English and Korean text. The radio uses synthesized English voices.','본편과 추가 훈련은 한국어와 영어로 즐길 수 있습니다. 기본 무전은 영어 합성 음성입니다.')+'</p>'+
- voicePreference()+'<details><summary>'+T('Credits and trademarks','제작 정보와 상표 안내')+'</summary><p>English voices · <a href="https://github.com/festvox/flite" '+safe+'>CMU Flite</a> (SLT, RMS, AWB).</p>'+notice+
+ voicePreference()+deeperBox()+'<details><summary>'+T('Credits and trademarks','제작 정보와 상표 안내')+'</summary><p>English voices · <a href="https://github.com/festvox/flite" '+safe+'>CMU Flite</a> (SLT, RMS, AWB).</p>'+notice+
  '<a href="https://www.elastic.co/legal/trademarks" '+safe+'>'+T('Elastic trademark guidelines','Elastic 상표 사용 지침')+'</a></details></div>'
  modal(T('About Signal Harbor','게임 정보'),body);refreshGuide()
 }

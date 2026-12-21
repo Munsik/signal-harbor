@@ -70,7 +70,7 @@ const ribbons=ko?['숲의 정찰대원','파이프라인 기술자','금고지�
 function ceremony(){
  if(!career().won)return
  info(T('Harbor Captain','선장 취임'),`<div class="royal heroBadge"><canvas id="trophy" width="400" height="113" aria-label="${T('Your golden rescue cutter','황금 구조선')}"></canvas><h2>${T('All stations are back online','모든 기지가 다시 켜졌어요')}</h2><p>${T('Nine stages. Fifteen missions. One coast back online.','9개 스테이지, 15개 임무를 마치고 해안 전체를 되살렸어요.')}</p><b>${specialties[pilotId()][0]} · ${score()} XP</b></div>
- <p>${T('“You got everyone home. Look at those lights, Captain.” — Mira','“모두 무사히 돌아왔어요. 저 불빛 좀 보세요, 선장님.” — 미라')}</p>${captainSummary()}
+ <p>${T('“You got everyone home. Look at those lights, Captain.” — Mira','“모두 무사히 돌아왔어요. 저 불빛 좀 보세요, 선장님.” — 미라')}</p>${captainSummary()}${deeperBox()}
  ${B(T('Make captain certificate','선장 인증서 만들기'),'badge','qp hot')}${B(T('Sail the golden cutter','황금 구조선 타기'),'map','qp')}${B(T('Route','항로'),'map','qp')}`)
  let t0=performance.now()
  const trophy=$('trophy')
