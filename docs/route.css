@@ -1,0 +1,244 @@
+#campaignNav,.atSea .tools>button:not(#sound),#rescueNav{display:none}
+.atSea #campaignNav{display:flex;gap:8px}
+.atSea:has(#rescue:is([data-state=sailing],[data-state=paused],[data-state=call])) :is(#campaignNav,#backCourse){display:none}
+#campaignNav button{font-size:14px;min-height:38px;padding:8px 13px}
+#campaignNav #language{color:#92f7df}
+.shoreArt{position:relative;overflow:hidden;isolation:isolate;border-radius:10px;border:1px solid #6986a1;background:#102542;display:flex;align-items:flex-end;min-height:clamp(94px,10vw,148px)}
+.shoreArt:before{content:"";position:absolute;inset:0;background:url(field/areas.jpg) var(--shore) / 202% 355%;image-rendering:pixelated;z-index:-1}
+.phaseTrail{display:flex;align-items:center;gap:9px;line-height:1.35;font-size:14px;font-weight:bold;color:#d9e6f4}
+.shoreArt .phaseTrail{width:100%;padding:35px 12px 11px;background:linear-gradient(transparent,#061327ee 66%)}
+.phaseTrail i{height:2px;flex:1;background:#7b95ad70;min-width:14px}
+.phaseTrail .live{color:#ffda78}
+.phaseTrail .ok{color:#67ffdf}
+#academy .phaseTrail{margin:-4px 0 15px;justify-content:flex-start}
+#academy .phaseTrail i{max-width:58px}
+.missionBrief{margin:0;color:#d9e7f5;font-size:16px;line-height:1.45}
+#radio .readyActions{gap:11px}
+#radio .requirements>div{font-size:14px;text-align:center;line-height:1.25}
+#radio .results button{display:grid;grid-template-columns:1fr auto;text-align:left;gap:3px;overflow-wrap:anywhere}
+.results button strong{grid-column:1;color:var(--mint)}
+.results button small{grid-column:2;grid-row:1}
+.routeMap{height:156px;background:url(field/map.jpg) center 50%/cover;border-radius:10px;margin:0 0 12px}
+.pathRow{width:100%;margin-top:7px;display:flex;text-align:left;justify-content:flex-start;padding:10px 14px;gap:14px}
+.pathRow.now{border-color:var(--mint);background:#185158}
+.pathRow b{color:#ffdb89;font:700 17px monospace}
+.pathRow small{display:block;color:#c3d7ea;font-size:13px;font-weight:500}
+.pathRow em{margin-left:auto;font-style:normal;font-size:13px;color:#bce9fa}
+.how p{margin:6px 0 16px}
+.how b{color:#89efdc}
+#content>.primary{margin-top:16px;width:100%}
+html[lang=ko] body{word-break:keep-all;overflow-wrap:anywhere}
+html[lang=ko] .mono,html[lang=ko] .label{font-family:inherit;letter-spacing:.2px}
+#rescue[data-state=ready] #radio{gap:11px}
+#rescue[data-state=ready] #radio h1{margin:0}
+#rescue[data-state=ready] #chart .ports button{min-width:0}
+@media(min-width:881px) and (max-height:820px){
+ .shoreArt{min-height:90px}.missionBrief{font-size:15px}
+ #rescue[data-state=ready] #radio{gap:9px}
+}
+@media(max-width:880px){
+ #campaignNav button{font-size:13px;padding:6px 9px;min-height:34px}
+ #rescue[data-state=ready] #radio{gap:8px}
+ #rescue[data-state=ready] #radio h1{font-size:25px}
+ .shoreArt{min-height:73px;background-position:center}
+ .missionBrief{font-size:15px}
+ #rescue .readyActions{gap:8px}
+ #rescue[data-state=ready] .readyActions .launch{padding:10px;min-height:46px}
+ #chart .bar .flat{padding:4px}
+}
+@media(max-width:560px){
+ .atSea #campaignNav{gap:4px}
+ #campaignNav button{font-size:12px;padding:5px 7px}
+ .atSea .brand small{font-size:8px;letter-spacing:.7px}
+ #rescue[data-state=ready] #radio{gap:7px}
+ #rescue[data-state=ready] #radio>.bar:first-child{position:absolute;right:12px;top:16px;gap:8px}
+ #rescue[data-state=ready] #radio{position:relative}
+ #rescue[data-state=ready] #radio h1{font-size:23px}
+ #rescue[data-state=ready] #radio .bar .mono{font-size:12px;letter-spacing:0}
+ #rescue[data-state=ready] #radio .bar:first-child .minor{display:none}
+ .missionBrief,#radio .requirements>div{font-size:13px}
+ .phaseTrail{font-size:13px}
+ .shoreArt{min-height:66px}
+ #chart .bar .flat,#chart .bar .mono{font-size:12px}
+ #radio .results button{font-size:14px}
+}
+@media(max-width:365px){
+ #campaignNav #pilotLog{display:none}
+ #checkLine,#paces button{padding:5px 6px;font-size:12px}
+ #rescue[data-state=ready] #radio h1{font-size:20px}
+}
+.paceNote{color:#c0daea;font-size:13px;text-align:center;line-height:1.25}
+#telemetry .docked,#radio .requirements .saved{color:#8cfed4;background:#12514e;border-color:#55bda5}
+.arrival{font-size:15px;line-height:1.35;margin:0;color:#a5e9da}
+#radio .readyActions .bar #checkLine{padding:6px;font-size:13px}
+@media(max-width:560px){.paceNote{font-size:12px}#radio .readyActions .bar #checkLine{min-height:33px}}
+.primer section{margin-bottom:10px;background:#0b1c34;border-left:3px solid #62ecd3;border-radius:6px;padding:13px 17px}
+.primer b,.guideStage{color:#6ee7d6}
+.primer p{margin:6px 0}
+.primer a{font-size:13px}
+.channel.locked:before{content:'▸';display:inline-block;font-size:15px;color:#acffe9}
+#chart .guideStage{gap:5px}
+#chart .guideStage svg{height:17px;width:16px}
+@media(max-width:550px){#chart .bar .guideStage{font-size:12px}.channel.locked:before{font-size:12px}}
+
+/* Keep the sea and the primary action together on a phone. */
+#seaSurface{position:relative}
+#readout{position:static}
+#telemetry,#radioAlert{z-index:2}
+#cover:not(:empty){z-index:4}
+#subtitles:not([hidden]){z-index:5;pointer-events:none}
+#rescue[data-state=ready] #water{touch-action:pan-y pinch-zoom}
+#rescue footer,#training footer{flex-wrap:wrap;gap:7px 14px}
+#rescue footer>span,#training footer>span{margin-right:auto}
+#rescue:is([data-state=call],[data-state=sailing],[data-state=paused]) footer{display:none}
+.storageWarning{margin:0;padding:10px;border-left:3px solid var(--gold);color:#ffe7ae;background:#1c2638}
+#content .aboutText{font-size:16px;line-height:1.5}
+#content .aboutText details{margin:16px 0;font-size:14px}
+#content .aboutText summary{color:var(--mint);cursor:pointer}
+#content .aboutText p{margin:9px 0}
+#rescue[data-state=ready] #checkLine,#rescue[data-state=ready] #paces button{min-height:38px}
+#rescue #chart .flat{min-height:34px}
+#rescue[data-state=ready] #radio .requirements{flex-wrap:wrap}
+#rescue[data-state=ready] .requirements>div{flex:1 1 auto}
+#rescue[data-state=ready] #radio .readyActions>.minor{flex-wrap:wrap;gap:4px 9px}
+#rescue[data-state=result] .arrival{font-size:15px}
+#rescue[data-state=result] #radio .results button{min-height:44px}
+#rescue[data-state=result] .readyActions .flat{min-height:38px;align-self:center}
+#rescue .readyActions #paces{gap:6px}
+#rescue[data-state=paused] #race .channel{pointer-events:none}
+#rescue[data-state=paused] #telemetry,#rescue[data-state=paused] #radioAlert{visibility:hidden}
+@media(max-width:880px){
+ #rescue[data-state=ready] .flight{display:contents}
+ #rescue[data-state=ready] #race{grid-row:1}
+ #rescue[data-state=ready] #radio{grid-row:2}
+ #rescue[data-state=ready] #chart{grid-row:3}
+ #rescue:is([data-state=result],[data-state=call]) .flight{position:static}
+ #rescue[data-state=result] #radio{scroll-margin-top:8px}
+ #rescue[data-state=result] .results{order:3}
+ #rescue[data-state=result] .results:before{content:"Radio log · Select an answer to review";font-weight:600;color:#bfdaef;font-size:14px}
+ html[lang=ko] #rescue[data-state=result] .results:before{content:"무전 기록 · 답을 누르면 해설이 나와요"}
+ #rescue[data-state=result] .results:empty{display:none}
+ #rescue[data-state=result] #radio .readyActions{margin:0}
+ #rescue #chart .ports button{min-height:42px}
+ #rescue .missionBrief,#rescue #radio .requirements>div{font-size:14px}
+ #rescue[data-state=ready] .shoreArt{min-height:64px}
+ #rescue[data-state=ready] .paceNote{font-size:13px}
+ #rescue[data-state=ready] .bar #checkLine{min-height:38px;font-size:14px}
+ #rescue[data-state=ready] #radio .bar .mono{letter-spacing:0}
+ #rescue #helm button{min-height:44px}
+ #rescue #controls .bar{min-height:28px}
+ #rescue #controls #rules{padding:6px 2px}
+}
+@media(max-width:680px){
+ /* The question has its own space above the boat. Answer targets stay in their lanes. */
+ #race.underway #readout{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(56px,auto);padding:4px;gap:3px;background:#0d1e37}
+ #race.underway #telemetry,#race.underway #radioAlert{position:static;transform:none;width:100%;max-width:100%;gap:5px}
+ #race.underway #telemetry{min-height:34px}
+ #race.underway #telemetry #freeze{min-width:38px;height:34px}
+ #race.underway #telemetry>*{padding:4px 6px}
+ #race.underway #radioAlert{display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1.25;box-shadow:none}
+ #race.underway #radioAlert.request{justify-content:space-between;padding:5px 8px}
+ #race.underway #radioAlert:empty:before{content:"Tap a lane or use the helm to steer";font-size:14px;color:#c8ebfa}
+ html[lang=ko] #race.underway #radioAlert:empty:before{content:"바다나 아래 버튼을 눌러 이동하세요"}
+ #race.underway .channel{min-height:35px;width:52%;left:46%;padding:2px 4px 5px;font-size:14px;line-height:1.1}
+ #race.underway .channel kbd{display:none}
+ #race.underway .channel[aria-pressed=true]{outline:2px solid #75ffe0;outline-offset:-2px}
+ #rescue:has(.request) #controls .title{display:none}
+ #rescue:has(.request) #controls #hintKeys{display:block;font-size:13px}
+ #rescue:has(.request) #controls #rules{font-size:12px;white-space:nowrap}
+ #rescue #helm{gap:5px}
+ #rescue #helm button{min-width:0;overflow-wrap:normal;line-height:1.1}
+ #rescue #helm #boost{flex:1.22}
+ #rescue[data-state=result] #radio{padding:12px}
+}
+@media(max-width:560px){
+ #rescue[data-state=ready] #radio .requirements>div{padding:6px 4px}
+ #rescue #chart .guideStage{font-size:13px}
+ #rescue[data-state=ready] #radio h1{max-width:65%}
+ #rescue[data-state=ready] #radio .readyActions>.bar:first-child{position:static}
+ #rescue[data-state=ready] #radio .bar:first-child .mono{font-size:12px}
+ #rescue[data-state=ready] #radio .bar:first-child{gap:4px}
+ #rescue[data-state=ready] #radio .readyActions{gap:7px}
+ #rescue[data-state=ready] #radio .paceNote{line-height:1.25}
+ #rescue[data-state=ready] #radio .readyActions>.minor{font-size:12px}
+ #rescue #controls{padding:6px}
+ .atSea #campaignNav button{min-height:36px}
+}
+@media(max-width:365px){
+ #race.underway .channel{min-height:32px;font-size:13px}
+ #rescue .requirements>div,#rescue #stats>div{font-size:13px}
+ #rescue .requirements .ring{width:14px;height:14px;border-width:4px}
+ #rescue #helm button{font-size:12px}
+ #rescue #helm #boost{font-size:11px}
+ #rescue[data-state=ready] #radio h1{letter-spacing:-.7px}
+ #rescue[data-state=ready] .bar #checkLine,#rescue #paces button{font-size:13px;padding:5px 6px}
+}
+@media(max-width:560px) and (max-height:700px){
+ #rescue[data-state=ready] #radio{gap:6px;padding:10px}
+ #rescue[data-state=ready] .shoreArt{min-height:0}
+ #rescue[data-state=ready] .phaseTrail{padding:7px 9px;background:#091831ae}
+ #rescue[data-state=ready] .paceNote{order:2}
+ #rescue[data-state=ready] .readyActions>.bar.minor{order:3}
+ #rescue[data-state=ready] #radio .requirements>div{font-size:13px;padding:5px}
+ #rescue[data-state=ready] .missionBrief{line-height:1.32}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #rescue:where([data-state=sailing],[data-state=paused],[data-state=call]){max-width:none;width:99%;grid-template-columns:minmax(0,1.7fr) minmax(235px,1fr);align-items:start}
+ #rescue:is([data-state=sailing],[data-state=paused]) .flight{gap:6px}
+ #rescue:is([data-state=sailing],[data-state=paused]) #controls{padding:4px}
+ #rescue:is([data-state=sailing],[data-state=paused]) #controls>.bar{display:none}
+ #rescue:is([data-state=sailing],[data-state=paused]) #helm{margin:0;gap:4px}
+ #rescue:is([data-state=sailing],[data-state=paused]) #helm button{min-width:0;font-size:13px;padding:8px 0}
+ #rescue:is([data-state=sailing],[data-state=paused]) #helm kbd{display:none}
+ #rescue:is([data-state=sailing],[data-state=paused]) #radio{display:flex;gap:7px;padding:8px}
+}
+@media(prefers-reduced-motion:reduce){
+ #rescue *,#academy *,dialog *{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition:none!important}
+}
+#rescue #radio .phoneNotes{display:none}
+@media(max-width:880px){
+ #rescue[data-state=ready] #radio .phoneNotes{display:inline-flex;min-height:36px;gap:5px;align-items:center;font-size:14px;padding:4px 2px;color:#78edd8}
+ #rescue #radio .phoneNotes svg{width:17px;height:17px}
+ #rescue:has(.phoneNotes) #chart .chartNotes,#rescue #radio .missionPrize{display:none}
+ #rescue:has(.phoneNotes) #chart .bar.minor{justify-content:center}
+ #rescue[data-state=ready] #radio .readyActions>.bar.minor{min-width:0}
+}
+@media(max-width:365px){
+ #rescue #radio .phoneNotes svg{display:none}
+ #rescue:has(.request) #controls #hintKeys{font-size:12px}
+}
+/* Keep the prompt clear of the top lane where the boat and instruments share a row. */
+@media(min-width:681px) and (max-width:1150px){
+ #race.underway #telemetry{top:5px;gap:5px}
+ #race.underway #telemetry>*{padding:3px 7px}
+ #race.underway #telemetry #freeze{height:34px;width:38px}
+ #race.underway #radioAlert:not(:empty){top:46px;padding:4px 8px;line-height:1.2;font-size:14px;gap:6px;width:95%}
+ #race.underway .channel{min-height:36px;padding:2px 5px 5px;line-height:1.1;gap:4px;font-size:15px;left:46%;width:52%}
+ #race.underway .channel kbd{display:none}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #race.underway #readout{display:block;min-height:53px;padding:2px;background:#0b1d35}
+ #race.underway #radioAlert,#race.underway #radioAlert:not(:empty){position:static;transform:none;width:100%;max-width:none;min-height:49px;padding:4px 6px;font-size:14px;line-height:1.15;display:flex;align-items:center;gap:5px}
+ #race.underway #radioAlert:empty:before{content:"Tap a lane to steer. Dodge the rocks."}
+ html[lang=ko] #race.underway #radioAlert:empty:before{content:"뗏목 쪽을 눌러 이동하고 암초는 피하세요."}
+ #race.underway #telemetry{position:absolute;top:58px;bottom:auto;left:2%;width:96%;gap:4px}
+ #race.underway #telemetry>*{padding:3px 5px;font-size:13px}
+ #race.underway #telemetry #freeze{width:34px;height:33px}
+ #race.underway #water{max-height:calc(100svh - 144px);min-height:172px}
+ #race.underway .channel{font-size:14px;min-height:34px}
+ #rescue:is([data-state=sailing],[data-state=paused]) #radio{min-width:0;gap:6px}
+ #rescue:is([data-state=sailing],[data-state=paused]) #helm button{font-size:13px;line-height:1.1}
+ #rescue:is([data-state=sailing],[data-state=paused]) #helm #boost{font-size:12px}
+}
+
+.watchBrief{color:#e1f1ff;line-height:1.42;font-size:16px}
+.watchBrief b,.watchResult{color:#ffda79;display:block;margin-bottom:4px}
+.watchResult{font-weight:700}
+.pins summary{color:#ffd47c;cursor:pointer;padding:12px 0}
+.pinrow{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:6px;font-size:14px;color:#aec4df;padding:8px 0;border-top:1px solid #53709066}
+.pinrow b{color:white}.pinrow .earned{color:#67eed5}
+#rescue .retryHere{color:#85ebdc}
+@media(max-width:880px){.watchBrief{font-size:14px;line-height:1.32}.watchBrief b{display:inline;margin-right:8px}}
+@media(max-width:540px){.pinrow{grid-template-columns:repeat(3,1fr);font-size:13px}.pinrow b{grid-column:1/-1}}
+
+.guideChoice{padding:10px 0}.guideChoice button[aria-pressed=true]{border-color:#67efd4;color:#67efd4}.guideChoice p{font-size:14px;color:#cbdeee}

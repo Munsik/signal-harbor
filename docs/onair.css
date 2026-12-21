@@ -1,0 +1,53 @@
+#broadcast{background:#0d1d33;padding:10px 12px;border-radius:10px;border:1px solid #354f70;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.radioSignal{font:bold 14px monospace;letter-spacing:1px;color:#ffaf81}
+#broadcast.live{border-color:#66ebce;background:#12343d}
+#broadcast.live .radioSignal{color:#77fcd9}
+#checkLine{font-size:14px;min-height:36px;padding:6px 10px;text-align:center}
+#checkLine:before{content:'▶';font-size:11px;color:var(--gold)}
+#broadcast.live #checkLine:before{content:'■'}
+#subtitles:not([hidden]){position:absolute;left:50%;bottom:4%;width:max-content;max-width:94%;transform:translateX(-50%);padding:8px 13px;color:white;background:#07192cf5;font-weight:bold;font-size:clamp(14px,1.22vw,19px);border-radius:7px;text-align:center;pointer-events:none}
+#subtitles b{font:bold 14px monospace;color:#ffc35c;text-transform:uppercase;margin-right:8px}
+.underway #subtitles{display:none}
+#calling{display:grid;justify-items:center;align-content:center;gap:7px;background:linear-gradient(90deg,transparent,#091c3bf2,transparent);width:100%;padding:15px 0}
+#calling strong{font:1000 clamp(36px,5vw,76px)/1.08 'Trebuchet MS',sans-serif;letter-spacing:.085em;color:#ffe7a5;text-shadow:0 4px #de5734,0 6px #112138}
+#calling button{pointer-events:auto;position:absolute;top:4%;right:3%;font-size:14px;background:#0a1c31ea}
+.meter{display:flex;height:26px;align-items:center;gap:3px}
+.meter i{width:4px;background:#76efd4;height:4px}
+#calling .meter i,#broadcast.live .meter i{animation:signalVoice .37s infinite alternate ease-in-out;animation-delay:calc(-.192s * var(--n,1))}
+.meter i:nth-child(2n){--n:4}.meter i:nth-child(3n){--n:9}.meter i:nth-child(4n){--n:7}
+@keyframes signalVoice{0%{height:3px}37%{height:10px}56%{height:6px}100%{height:24px}}
+#rescue[data-state=sailing] #broadcast,#rescue[data-state=paused] #broadcast{display:grid;padding:10px 13px}
+#broadcast .bar{width:100%;font:700 14px monospace;text-transform:uppercase;color:var(--mint);letter-spacing:1px}
+#liveText{font-size:15px;color:#e0eaf4}#transmission{min-height:70px}
+#helm{gap:8px}
+#helm button{min-width:0;font-size:15px}
+#helm #boost{flex:1.15}
+#winch{border-color:#349695}
+#winch:disabled{opacity:.55}
+#winch.armed{color:#062c36;background:#72efda;box-shadow:0 0 14px #50ffd45c}
+#winch.sweet{background:#ffda66;color:#152a47;border-color:#ffd754;box-shadow:0 0 19px #ffcb699c}
+.chainRush{border-color:var(--gold)!important;box-shadow:0 0 22px #ffbf544d!important}
+.chainRush:before{content:"SURGE";position:absolute;bottom:4%;left:4%;color:#ffe9a0;letter-spacing:2px;font:900 italic 16px monospace;pointer-events:none;text-shadow:0 2px #a74820}
+.channel{transition:background .1s,box-shadow .1s}
+#radio{gap:15px}
+@media(min-width:881px) and (max-width:1140px){#helm button kbd{display:none}#helm button{font-size:14px}}
+@media(max-width:880px){#rescue[data-state=sailing] #broadcast,#rescue[data-state=paused] #broadcast{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-start}
+#broadcast .bar{width:auto;gap:8px}.meter i{width:3px}
+#helm button{font-size:14px}#helm kbd{display:none}
+#radio{gap:9px}#transmission{min-height:0}.readyActions{gap:8px}
+#broadcast{padding:5px 9px}#checkLine{padding:4px 8px;min-height:30px}
+}
+@media(max-width:580px){
+ #rescue[data-state=sailing] #radio,#rescue[data-state=paused] #radio{gap:7px}
+ #rescue[data-state=sailing] #broadcast,#rescue[data-state=paused] #broadcast{order:-1;display:grid;padding:6px 10px;gap:2px}
+ #liveText{font-size:14px}#broadcast .bar{font-size:13px}
+ #subtitles:not([hidden]){font-size:12px;padding:4px 8px;bottom:2%}#subtitles b{font-size:11px}#calling{padding:7px;gap:2px}
+ #calling button{font-size:12px;padding:5px 8px}#calling strong{font-size:31px}
+ #helm{gap:4px}#helm button{font-size:12px;padding:12px 1px}#helm #boost{flex:1.02}
+ #rescue .flight{position:static}
+ #radio{padding:11px}.endpoints{margin-top:4px}
+ #rescue[data-state=ready] .requirements>div{padding:5px}
+ #clock{min-width:33px}.chainRush:before{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.meter i{animation:none!important}}
+#launchProgress{background:#67f4ce;display:block;width:0;height:100%}

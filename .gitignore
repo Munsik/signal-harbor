@@ -1,0 +1,16 @@
+.DS_Store
+.env
+.env.*
+*.pem
+*.key
+.openai/
+.sites-checkout/
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+work/
+coverage/
+playwright-report/
+test-results/
+signal-harbor-offline.html

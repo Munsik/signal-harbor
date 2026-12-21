@@ -1,2 +1,66 @@
-# signal-harbor
-Signal Harbor — a bilingual rescue game for learning the Elastic Stack. Play in English or Korean.
+# Signal Harbor
+
+[한국어로 읽기](README.ko.md)
+
+A ferry has broken up on the reef. Steer toward the orange rafts, answer calls from the harbor and get the crew back before the wave catches you.
+
+Signal Harbor is a browser game for learning the Elastic Stack. A single campaign takes you through nine rescue routes, five island missions and a final blackout. On shore, you’ll follow a weather reading from a log file to a dashboard and work out why a station stopped getting policy updates. The game uses sample data. All you need to play is a browser.
+
+## Play locally
+
+From the repository root, run the preview server with Python 3.
+
+```sh
+python3 tests/pages.py --serve
+```
+
+Open [English](http://127.0.0.1:8781/signal-harbor/?lang=en) or [Korean](http://127.0.0.1:8781/signal-harbor/?lang=ko). Serving the files over HTTP lets the browser load the radio clips. No build or Elastic credentials are required.
+
+- Tap a lane or press **1**, **2** or **3** to steer. The same controls select an answer during a radio call.
+- Press **E** to throw the line or confirm an answer. **Space** boosts the boat and **P** pauses the game. Touch controls are on screen.
+- Choose **Training** for more time and a chance to review missed calls. Replaying a route brings new rescue objectives and different questions from a bank of 81 radio calls.
+
+The browser stores progress, language and sound settings locally. Saves stay with the browser profile and origin. A new host starts with a separate save. Korean narration is optional on devices with a local Korean voice. Otherwise you’ll hear English radio calls with Korean captions.
+
+## Publish on GitHub Pages
+
+The entire game lives in [docs/](docs/). The entry point is [docs/index.html](docs/index.html). Assets use relative paths, and `.nojekyll` keeps the files static. The tests, artwork notes and audio tools live outside the published directory.
+
+**Keep Pages disabled during private development.** A private repository can serve a public Pages site. Changing repository visibility and enabling Pages are separate steps.
+
+1. Review the source and commit history before making the repository public.
+2. After the repository is public, open [Settings → Pages](https://github.com/Munsik/signal-harbor/settings/pages). Under **Build and deployment**, choose **Deploy from a branch**, select **main** and **/docs**, then **Save**.
+3. Wait for the Pages deployment to finish. Open the published site in a signed-out browser, try both languages, start a rescue and check the radio.
+
+Alternatively, after making the repository public, an administrator with an authenticated GitHub CLI can run `sh scripts/enable-pages.sh --enable` for step 2. Use `--check` to inspect the current settings. The script never changes visibility or replaces an existing Pages configuration.
+
+Future pushes to `main` update the published game. If you link to it from Engineering Notes, use the URLs below once the first deployment succeeds.
+
+| Language | Expected Pages URL |
+| --- | --- |
+| English | `https://munsik.github.io/signal-harbor/?lang=en` |
+| Korean | `https://munsik.github.io/signal-harbor/?lang=ko` |
+
+[GitHub Pages publishing sources](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) · [GitHub Pages API](https://docs.github.com/en/rest/pages/pages#create-a-github-pages-site)
+
+## Check a change
+
+Run these checks from the repository root with Node.js 22 or later, Python 3.10 or later and FFmpeg on the path.
+
+```sh
+node tests/pairings.cjs
+node tests/campaign.cjs
+node tests/replays.cjs
+python3 tests/pages.py
+python3 tests/release.py
+```
+
+These checks cover answer keys in both languages, progression, replay rewards, asset loading at the project path, artwork checksums and audio decoding. The two optional browser scripts in `tests/` require Playwright and Chrome.
+
+To create a single HTML file for a workshop, run `python3 offline.py signal-harbor-offline.html`. The game and audio are included. External documentation links still need a connection.
+
+## Credits
+
+This is an independent learning project. Elastic does not issue a certification for completing the game. For product behavior, see the [Elastic documentation](https://www.elastic.co/docs/).
+
+The English voices were synthesized with [CMU Flite](https://github.com/festvox/flite). The rendering scripts are in [sound/](sound/). The map, island backdrops and drone were generated for this project. See [art/provenance.json](art/provenance.json) for the prompts and file checksums. Product names belong to their respective owners. See [Elastic’s trademark guidelines](https://www.elastic.co/legal/trademarks).
