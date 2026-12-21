@@ -6,15 +6,9 @@
 
 Signal Harbor는 구조선을 몰며 Elastic Stack을 배우는 웹 게임입니다. 아홉 개 항로를 따라가며 다섯 개 섬에서 임무를 수행하고, 마지막 항구에서는 정전을 복구합니다. 섬에서는 기상 관측 기록이 로그 파일에서 대시보드까지 어떻게 전달되는지 살펴보고, 관측소에 새 정책이 도착하지 않는 이유도 찾아봅니다. 게임에는 예제 데이터를 사용합니다. 브라우저만 있으면 플레이할 수 있습니다.
 
-## 내 컴퓨터에서 실행하기
+## 플레이하기
 
-저장소 최상위 폴더에서 Python 3으로 미리보기 서버를 실행합니다.
-
-```sh
-python3 tests/pages.py --serve
-```
-
-[한국어](http://127.0.0.1:8781/signal-harbor/?lang=ko) 또는 [영어](http://127.0.0.1:8781/signal-harbor/?lang=en) 화면을 여세요. 위 주소로 접속해야 브라우저가 무전 음성을 정상적으로 불러올 수 있습니다. 별도의 빌드 과정이나 Elastic 계정은 필요 없습니다.
+[한국어](https://munsik.github.io/signal-harbor/?lang=ko) 또는 [영어](https://munsik.github.io/signal-harbor/?lang=en)로 바로 플레이할 수 있습니다. 회원 가입이나 Elastic 계정은 필요 없습니다.
 
 - 화면에서 이동할 곳을 누르거나 숫자 키 **1**, **2**, **3**으로 배를 조종합니다. 무전이 오면 같은 방법으로 답을 고릅니다.
 - **E**를 누르면 구조줄을 던지거나 선택한 답을 확정합니다. **스페이스 바**는 부스트, **P**는 일시 정지입니다. 터치 화면에서는 게임 안의 버튼을 사용하세요.
@@ -29,26 +23,17 @@ python3 tests/pages.py --serve
 
 진행 기록과 언어, 소리 설정은 사용 중인 브라우저에 저장됩니다. 접속 도메인이나 브라우저 프로필이 바뀌면 기록이 이어지지 않습니다. 기기에 한국어 음성이 설치돼 있으면 게임 정보에서 한국어 안내를 켤 수 있습니다. 지원하지 않는 환경에서는 영어 무전과 한국어 자막으로 진행합니다.
 
-## GitHub Pages에 공개하기
+## 내 컴퓨터에서 실행하기
 
-게임 실행에 필요한 파일은 모두 [docs/](docs/)에 들어 있습니다. 시작 파일은 [docs/index.html](docs/index.html)입니다. 이미지와 음성은 상대 경로로 불러오고, `.nojekyll`을 두어 정적 파일을 그대로 제공합니다. 테스트 코드, 이미지 제작 기록, 음성 생성 도구는 배포 폴더 밖에 있습니다.
+저장소 최상위 폴더에서 Python 3으로 미리보기 서버를 실행합니다.
 
-**비공개로 개발하는 동안에는 Pages를 꺼 두세요.** 비공개 저장소에서도 Pages 사이트가 외부에 공개될 수 있습니다. 저장소를 공개하는 작업과 Pages를 켜는 작업은 별개입니다.
+```sh
+python3 tests/pages.py --serve
+```
 
-1. 저장소를 공개하기 전에 소스와 커밋 이력을 확인합니다.
-2. 공개 전환 후 [Settings → Pages](https://github.com/Munsik/signal-harbor/settings/pages)를 엽니다. **Build and deployment**에서 **Deploy from a branch**를 고르고, **main**과 **/docs**를 선택한 뒤 **Save**를 누릅니다.
-3. 배포가 끝나면 로그아웃한 브라우저에서 두 언어로 접속합니다. 구조 임무를 시작하고 무전이 들리는지 확인합니다.
+[한국어](http://127.0.0.1:8781/signal-harbor/?lang=ko) 또는 [영어](http://127.0.0.1:8781/signal-harbor/?lang=en) 화면을 여세요. 위 주소로 접속해야 브라우저가 무전 음성을 정상적으로 불러올 수 있습니다. 별도의 빌드 과정은 필요 없습니다.
 
-저장소 관리자는 공개 전환 후 2단계 대신 GitHub CLI에 로그인한 상태에서 `sh scripts/enable-pages.sh --enable`을 실행해도 됩니다. `--check`를 사용하면 현재 상태만 조회합니다. 이 스크립트는 저장소 공개 범위를 변경하지 않으며, 기존 Pages 설정이 있으면 그대로 둡니다.
-
-설정을 마치면 이후에는 `main`에 올린 변경 사항이 게임에 자동으로 반영됩니다. 첫 배포가 성공한 뒤 Engineering Notes에서 연결할 때는 다음 주소를 사용하세요.
-
-| 언어 | 예상 Pages 주소 |
-| --- | --- |
-| 영어 | `https://munsik.github.io/signal-harbor/?lang=en` |
-| 한국어 | `https://munsik.github.io/signal-harbor/?lang=ko` |
-
-[GitHub Pages 게시 원본 설정](https://docs.github.com/ko/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) · [GitHub Pages API](https://docs.github.com/en/rest/pages/pages#create-a-github-pages-site)
+공개 사이트는 `main` 브랜치의 [docs/](docs/) 폴더를 GitHub Pages로 배포합니다. `main`에 올린 변경 사항은 게임에 자동으로 반영됩니다. 시작 파일은 [docs/index.html](docs/index.html)입니다. 이미지와 음성은 상대 경로로 불러오고, `.nojekyll`을 두어 정적 파일을 그대로 제공합니다. 테스트 코드, 이미지 제작 기록, 음성 생성 도구는 `docs/` 밖에 있습니다.
 
 ## 변경 사항 확인하기
 
