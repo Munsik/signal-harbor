@@ -46,3 +46,17 @@
 .logNote{display:block;margin:8px auto 0;color:var(--mint)!important}
 @media(max-width:560px){.callLog .logHead{grid-template-columns:repeat(2,1fr)}.topicTiles{grid-template-columns:1fr}.dailyCall h2{font-size:18px}}
 @media(max-width:365px){#campaignNav #callLogNav{display:none}}
+.toast{position:fixed;left:50%;top:84px;transform:translate(-50%,-12px);z-index:50;padding:11px 18px;border-radius:999px;font-weight:800;font-size:16px;color:#1b2430;background:var(--gold);box-shadow:0 4px #b57532,0 0 0 3px #152640;opacity:0;animation:toastIn .32s ease-out forwards;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+.toast.streak{background:#ff9a6b;box-shadow:0 4px #a8492a,0 0 0 3px #152640}
+.toast.out{animation:toastOut .38s ease-in forwards}
+dialog .toast{position:absolute;top:12px}
+@keyframes toastIn{to{opacity:1;transform:translate(-50%,0)}}
+@keyframes toastOut{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-14px)}}
+#radioAlert .newCall{font:800 11px/1 monospace;letter-spacing:1px;background:var(--mint);color:#0b1729;border-radius:4px;padding:4px 6px;font-style:normal;flex-shrink:0}
+#radioAlert.request.hard{border-color:var(--gold);background:linear-gradient(90deg,#3a2a08f5,#0b2039fa 60%);box-shadow:0 0 0 2px #ffcf6255,0 0 18px #ffcf6266;animation:hardGlow 1s ease-in-out infinite alternate}
+@keyframes hardGlow{to{box-shadow:0 0 0 2px #ffcf62aa,0 0 26px #ffcf62aa}}
+.dailyFuse.low b{background:#ff876f;animation:pulse .5s ease-in-out infinite alternate}
+.dailyBanner{text-align:center;font-weight:800;font-size:18px;color:#1b2430;background:var(--gold);border-radius:9px;padding:8px;margin-bottom:8px;animation:toastIn .4s ease-out both}
+.dailyBanner.record{background:var(--mint)}
+.nextGoal{color:var(--gold);font-size:14px;margin:4px 0 8px}
+@media(prefers-reduced-motion:reduce){.toast,.toast.out,.dailyBanner{animation:none;opacity:1;transform:translate(-50%,0)}.dailyBanner{transform:none}#radioAlert.request.hard,.dailyFuse.low b{animation:none}}
