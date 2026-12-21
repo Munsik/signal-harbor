@@ -341,8 +341,8 @@ ocean.addEventListener('pointerup',e=>{
 })
 ocean.onpointermove=e=>{if(ride.state==='sailing'&&ocean.hasPointerCapture(e.pointerId))pointerPilot(e)}
 window.addEventListener('keydown',e=>{
- if(!window.atSea||$('modal').open||e.metaKey||e.altKey||e.ctrlKey)return
- let k=e.key.toLowerCase()
+ if(!window.atSea||$('modal').open||e.metaKey||e.altKey||e.ctrlKey||typing(e))return
+ let k=gameKey(e)
  if(ride.state==='call'&&['escape',' '].includes(k)){e.preventDefault();depart();return}
  if(k==='e'&&ride.state==='sailing'){e.preventDefault();if(!e.repeat)useAction();return}
  if(k==='p'||k==='escape'){e.preventDefault();if(!e.repeat)ride.state==='paused'?resumeRide():holdSea();return}

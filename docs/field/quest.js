@@ -562,8 +562,8 @@ function action(e){
 }
 document.addEventListener('click',action);
 window.addEventListener('keydown',e=>{
- if(root.hidden||dlg.open||e.metaKey||e.ctrlKey||e.altKey)return;
- let k=e.key.toLowerCase();
+ if(root.hidden||dlg.open||e.metaKey||e.ctrlKey||e.altKey||typing(e))return;
+ let k=gameKey(e);
  if(page==='field'&&current===0&&k.startsWith('arrow')){keys[k]=true;e.preventDefault()}
  if(page==='rush'&&!e.repeat){
   if(k==='escape'||k==='p')pauseRush();
@@ -575,7 +575,7 @@ window.addEventListener('keydown',e=>{
   if(['1','2','3'].includes(k)){let i=+k-1;repair(i,root.querySelector('[data-a="repair:'+i+'"]'))}
  }
 });
-window.addEventListener('keyup',e=>delete keys[e.key.toLowerCase()]);
+window.addEventListener('keyup',e=>delete keys[gameKey(e)]);
 window.addEventListener('blur',()=>{keys={}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){haltGuide();speech?.pause();if(page==='blitz'&&!state.paused)pauseGame();if(page==='rush'&&!state.paused)pauseRush()}});
 $('worldBtn').innerHTML=svg('map')+' '+T('Route','항로');$('worldBtn').onclick=()=>goStage();$('worldBtn').title=T('Route','항로');$('worldBtn').setAttribute('aria-label',$('worldBtn').title)

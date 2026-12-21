@@ -195,10 +195,10 @@ function nextToast(){
  const item=toastQueue.shift()
  if(!item){toastBusy=false;return}
  toastBusy=true
- const el=document.createElement('div');el.className='toast '+item[1];el.setAttribute('role','status');el.textContent=(item[1]==='gold'?'★ ':'🔥 ')+item[0]
+ const el=document.createElement('div');el.className='toast '+item[1];el.setAttribute('role','status');el.textContent=({gold:'★ ',streak:'🔥 ',wave:'🌊 '}[item[1]]||'')+item[0]
  // A dialog sits in the top layer, so the toast goes inside it while one is open.
  ;($('modal').open?$('modal'):document.body).append(el)
- if(typeof chime==='function')chime(item[1]==='gold'?'won':'cell')
+ if(typeof chime==='function')chime(item[1]==='gold'?'won':item[1]==='wave'?'launch':'cell')
  setTimeout(()=>{el.classList.add('out');setTimeout(()=>{el.remove();nextToast()},380)},2600)
 }
 function bookStats(){
@@ -269,7 +269,7 @@ prepareVoyage=function(i,easy,plan,rng=Math.random){
 }
 const countMistake=accountForCall
 accountForCall=function(g,h){
- if(h.id<bankStart&&cardIds(g.index).includes(h.id%27))countMistake(g,h)
+ if(!g.endless&&h.id<bankStart&&cardIds(g.index).includes(h.id%27))countMistake(g,h)
  if(noteAnswer(h.id,h.correct))g.newCalls=(g.newCalls||0)+1
 }
 
@@ -406,7 +406,7 @@ function sheet(title,body){
 }
 addEventListener('keydown',e=>{
  if(!daily||daily.locked||!$('modal').open||!document.querySelector('.dailyOptions'))return
- const k='123'.indexOf(e.key)
+ const k='123'.indexOf(gameKey(e))
  if(k>=0){e.preventDefault();e.stopImmediatePropagation();dailyAnswer(k)}
 },true)
 
