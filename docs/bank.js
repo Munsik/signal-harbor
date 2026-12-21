@@ -166,14 +166,40 @@ function book(){
  return bookCache
 }
 function storeBook(){try{localStorage.setItem(bookKey,JSON.stringify(book()))}catch{}}
+function callIsNew(id){return !book().seen[id]}
 function noteAnswer(id,correct,now=Date.now()){
- const b=book(),fresh=!b.seen[id]
+ const b=book(),fresh=!b.seen[id],firstSolve=correct&&!b.right[id]
+ const tierBefore=firstSolve?captainTier():0
  b.seen[id]=now
  b[correct?'right':'wrong'][id]=(b[correct?'right':'wrong'][id]||0)+1
  b.last[id]=correct?1:0
  b.streak=correct?b.streak+1:0;b.best=Math.max(b.best,b.streak)
  storeBook()
+ // Moments worth a fanfare: a topic fully solved, a new captain rank, a long answer streak.
+ if(firstSolve){
+  const topic=callMeta[id].topic,t=bookStats().topics.find(t=>t.key===topic)
+  if(t.solved===t.total)celebrate(T('Topic complete · ','주제 완성 · ')+topicName(topic)+' '+t.total+' / '+t.total)
+  const tier=captainTier()
+  if(tier>tierBefore&&career().won)celebrate(T('New rank · ','등급 상승 · ')+T(captainTiers[tier][0],captainTiers[tier][1]))
+ }
+ if([3,5,10,20,30].includes(b.streak))celebrate(T(b.streak+' correct in a row','연속 정답 '+b.streak+'개'),'streak')
  return fresh
+}
+const toastQueue=[]
+let toastBusy=false
+function celebrate(text,kind='gold'){
+ if(typeof document==='undefined')return
+ toastQueue.push([text,kind]);if(!toastBusy)nextToast()
+}
+function nextToast(){
+ const item=toastQueue.shift()
+ if(!item){toastBusy=false;return}
+ toastBusy=true
+ const el=document.createElement('div');el.className='toast '+item[1];el.setAttribute('role','status');el.textContent=(item[1]==='gold'?'★ ':'🔥 ')+item[0]
+ // A dialog sits in the top layer, so the toast goes inside it while one is open.
+ ;($('modal').open?$('modal'):document.body).append(el)
+ if(typeof chime==='function')chime(item[1]==='gold'?'won':'cell')
+ setTimeout(()=>{el.classList.add('out');setTimeout(()=>{el.remove();nextToast()},380)},2600)
 }
 function bookStats(){
  const b=book(),ids=[...Array(callCount).keys()]
@@ -253,7 +279,7 @@ function topicName(key){const t=callTopics.find(t=>t[0]===key);return ko?t[2]:t[
 function meter(n,total){return '<i class="meterBar"><b style="width:'+(total?n*100/total:0)+'%"></b></i>'}
 function callLog(open){
  const b=book(),s=bookStats(),day=dailyRecord()
- const tiles=s.topics.map(t=>'<button class="topicTile" onclick="document.getElementById(\'topic-'+t.key+'\').open=true;document.getElementById(\'topic-'+t.key+'\').scrollIntoView({block:\'start\'})"><b>'+topicName(t.key)+'</b>'+meter(t.solved,t.total)+'<small>'+t.solved+' / '+t.total+'</small></button>').join('')
+ const tiles=s.topics.map(t=>'<button class="topicTile" onclick="document.getElementById(\'topic-'+t.key+'\').open=true;document.getElementById(\'topic-'+t.key+'\').scrollIntoView({block:\'start\'})"><b>'+(t.solved===t.total?'🏅 ':'')+topicName(t.key)+'</b>'+meter(t.solved,t.total)+'<small>'+(t.solved===t.total?T('Complete','완성'):t.solved+' / '+t.total)+'</small></button>').join('')
  const groups=callTopics.map(([key])=>{
   const ids=[...Array(callCount).keys()].filter(id=>callMeta[id].topic===key)
   const rows=ids.map(id=>{
@@ -266,9 +292,15 @@ function callLog(open){
  }).join('')
  sheet(T('Call log','무전 도감'),'<div class="callLog"><div class="logHead"><div><b>'+s.solved+'</b><small>/ '+s.total+T(' solved',' 해결')+'</small></div><div><b>'+s.found+'</b><small>'+T('found','발견')+'</small></div><div><b>'+(s.answered?s.accuracy+'%':'–')+'</b><small>'+T('accuracy','정답률')+'</small></div><div><b>'+s.best+'</b><small>'+T('best streak','최고 연속 정답')+'</small></div></div>'+
  '<button class="primary dailyCta" onclick="dailyWatch()">'+(day.today?T('Today’s watch · done · ','오늘의 당직 · 완료 · ')+day.today+T(' pts','점'):T('Start today’s watch · 5 calls','오늘의 당직 시작 · 5문제'))+(day.streak?' · 🔥'+day.streak:'')+'</button>'+
- '<p class="minor">'+T('Replays pull calls you missed or haven’t seen yet. Every answer links to the Elastic Docs page that states it.','재출동하면 틀렸거나 아직 안 본 무전이 먼저 나와요. 모든 정답에는 근거가 되는 공식 문서 문장을 함께 붙였어요.')+'</p><div class="topicTiles">'+tiles+'</div>'+groups+'</div>')
+ nextGoal(s)+'<p class="minor">'+T('Replays pull calls you missed or haven’t seen yet. Every answer links to the Elastic Docs page that states it.','재출동하면 틀렸거나 아직 안 본 무전이 먼저 나와요. 모든 정답에는 근거가 되는 공식 문서 문장을 함께 붙였어요.')+'</p><div class="topicTiles">'+tiles+'</div>'+groups+'</div>')
 }
 
+function nextGoal(s){
+ const open=s.topics.filter(t=>t.solved<t.total).sort((a,b)=>(a.total-a.solved)-(b.total-b.solved))[0]
+ if(!open)return '<p class="nextGoal">'+T('Every topic is complete. You hold every medal in the log.','모든 주제를 완성했어요. 도감의 메달을 전부 모았어요.')+'</p>'
+ const left=open.total-open.solved
+ return '<p class="nextGoal">'+T('Closest medal · '+topicName(open.key)+', '+left+' more to solve','가장 가까운 메달 · '+topicName(open.key)+', '+left+'문제 남음')+'</p>'
+}
 // ---- Today's watch: five calls picked from the date, the same for every player that day ----
 function seeded(text){
  let h=2166136261
@@ -297,12 +329,12 @@ let daily=null
 function dailyWatch(practice){
  const day=dayKey()
  if(daily?.timer)clearInterval(daily.timer)
- daily={day,set:dailySet(day),n:0,points:0,right:0,practice:practice||dailyRecord().today!=null,log:[]}
+ daily={day,set:dailySet(day),n:0,points:0,right:0,combo:0,practice:practice||dailyRecord().today!=null,log:[]}
  dailyAsk()
 }
 function dailyAsk(){
  const q=daily.set[daily.n],c=calls[q.id]
- daily.left=dailyTime;daily.locked=false
+ daily.left=dailyTime;daily.locked=false;daily.tick=0
  sheet(T('Today’s watch','오늘의 당직')+' · '+daily.day,'<div class="dailyCall"><div class="dailySteps">'+daily.set.map((_,k)=>'<i class="'+(k<daily.n?(daily.log[k]?'good':'missed'):k===daily.n?'now':'')+'"></i>').join('')+'</div>'+
  '<div class="bar mono"><span>'+topicName(callMeta[q.id].topic)+(callMeta[q.id].hard?' · ★ '+T('hard','고난도'):'')+'</span><span id="dailyClock">'+dailyTime+'s</span></div><i class="dailyFuse"><b id="dailyFuse"></b></i>'+
  '<h2>'+escText(c[0])+'</h2><div class="dailyOptions">'+q.options.map((o,k)=>'<button onclick="dailyAnswer('+k+')"><kbd>'+(k+1)+'</kbd>'+escText(o)+'</button>').join('')+'</div><div id="dailyResult"></div></div>')
@@ -311,7 +343,9 @@ function dailyAsk(){
  daily.timer=setInterval(()=>{
   daily.left=Math.max(0,daily.left-.1)
   const fuse=$('dailyFuse');if(!fuse){clearInterval(daily.timer);return}
-  fuse.style.width=daily.left*100/dailyTime+'%';$('dailyClock').textContent=Math.ceil(daily.left)+'s'
+  const sec=Math.ceil(daily.left)
+  if(daily.left<=5&&sec!==daily.tick){daily.tick=sec;fuse.parentNode.classList.add('low');if(typeof chime==='function')chime('move')}
+  fuse.style.width=daily.left*100/dailyTime+'%';$('dailyClock').textContent=sec+'s'
   if(!daily.left)dailyAnswer(-1)
  },100)
 }
@@ -319,17 +353,22 @@ function dailyAnswer(k){
  if(!daily||daily.locked)return
  daily.locked=true;clearInterval(daily.timer);daily.timer=null
  const q=daily.set[daily.n],c=calls[q.id],ok=k===q.answer
- const gain=ok?100+Math.round(daily.left/dailyTime*50)+(callMeta[q.id].hard?50:0):0
+ daily.combo=ok?daily.combo+1:0
+ // Back-to-back correct answers multiply the points: x1.2 from the second, x1.5 from the third, x2 from the fourth.
+ const mult=[1,1,1.2,1.5,2][Math.min(daily.combo,4)]
+ const gain=ok?Math.round((100+daily.left/dailyTime*50)*mult)+(callMeta[q.id].hard?50:0):0
  daily.points+=gain;daily.right+=ok;daily.log.push(ok)
  noteAnswer(q.id,ok)
  if(typeof chime==='function')chime(ok?'gate':'hit')
  document.querySelectorAll('.dailyOptions button').forEach((b,j)=>{b.disabled=true;b.classList.toggle('hit',j===q.answer);b.classList.toggle('miss',j===k&&!ok)})
- $('dailyResult').innerHTML='<p class="'+(ok?'pass':'issue')+'"><b>'+(ok?T('Correct · +','정답 · +')+gain:(k<0?T('Time’s up · ','시간 초과 · '):T('Not quite · ','아쉬워요 · '))+T('Answer: ','정답은 ')+escText(c[1]))+'</b><br>'+escText(c[4])+'</p>'+callProofBox(q.id)+
+ $('dailyResult').innerHTML='<p class="'+(ok?'pass':'issue')+'"><b>'+(ok?T('Correct · +','정답 · +')+gain+(mult>1?T(' · combo ×',' · 콤보 ×')+mult:''):(k<0?T('Time’s up · ','시간 초과 · '):T('Not quite · ','아쉬워요 · '))+T('Answer: ','정답은 ')+escText(c[1]))+'</b><br>'+escText(c[4])+'</p>'+callProofBox(q.id)+
  '<button class="primary" onclick="'+(daily.n<4?'daily.n++;dailyAsk()':'dailyDone()')+'">'+(daily.n<4?T('Next call','다음 무전'):T('See result','결과 보기'))+'</button>'
 }
 function dailyDone(){
  const b=book(),d=b.daily,y=new Date();y.setDate(y.getDate()-1)
- let first=false
+ let first=false,record=false
+ const perfect=daily.right===5
+ if(perfect)daily.points+=200
  if(!daily.practice){
   first=true
   d.scores=Object.assign({},d.scores);d.scores[daily.day]=daily.points
@@ -337,11 +376,13 @@ function dailyDone(){
   for(const k of Object.keys(d.scores).sort().slice(0,-60))delete d.scores[k]
   d.streak=d.last===dayKey(y)?(d.streak||0)+1:d.last===daily.day?d.streak||1:1
   d.last=daily.day;d.longest=Math.max(d.longest||0,d.streak)
+  record=daily.points>(d.best||0);d.best=Math.max(d.best||0,daily.points)
   storeBook()
  }
  const rec=dailyRecord()
+ if(perfect&&typeof chime==='function')chime('won')
  const share=T('Signal Harbor · Today’s watch ','Signal Harbor · 오늘의 당직 ')+daily.day+'\n'+daily.log.map(x=>x?'🟩':'🟥').join('')+' '+daily.right+'/5 · '+daily.points+T(' pts','점')+(rec.streak>1?' · 🔥'+rec.streak:'')
- sheet(T('Watch complete','당직 완료'),'<div class="dailyCall"><div class="dailyScore"><b>'+daily.points+'</b><small>'+T('points','점')+'</small></div><p class="dailyGrid">'+daily.log.map(x=>'<i class="'+(x?'good':'missed')+'"></i>').join('')+'</p>'+
+ sheet(T('Watch complete','당직 완료'),'<div class="dailyCall">'+(perfect?'<div class="dailyBanner">'+T('Perfect watch! +200','완벽한 당직! +200')+'</div>':'')+(record?'<div class="dailyBanner record">'+T('New best score','최고 기록 경신')+'</div>':'')+'<div class="dailyScore"><b>'+daily.points+'</b><small>'+T('points','점')+(d.best?T(' · best ',' · 최고 ')+d.best:'')+'</small></div><p class="dailyGrid">'+daily.log.map(x=>'<i class="'+(x?'good':'missed')+'"></i>').join('')+'</p>'+
  '<p>'+(first?T('Today’s score is saved. ','오늘 기록이 저장됐어요. '):T('Practice round. Today’s record stays as it was. ','연습 기록이라 오늘 점수는 바뀌지 않아요. '))+(rec.streak?T('Watch streak · ','연속 당직 · ')+rec.streak+T(rec.streak>1?' days':' day','일'):'')+'</p>'+
  '<p class="minor">'+T('A new set of five calls opens at midnight.','자정이 지나면 새 문제 5개가 열려요.')+'</p>'+
  '<button class="primary" onclick="copyText(this,'+escText(JSON.stringify(share+'\n'+shareUrl()))+')">'+T('Copy result','결과 복사')+'</button><button onclick="dailyWatch(true)">'+T('Practice again','다시 풀어 보기')+'</button><button class="flat" onclick="callLog()">'+T('Open call log','무전 도감 보기')+'</button></div>')
