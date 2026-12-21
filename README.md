@@ -6,15 +6,9 @@ A ferry has broken up on the reef. Steer toward the orange rafts, answer calls f
 
 Signal Harbor is a browser game for learning the Elastic Stack. A single campaign takes you through nine rescue routes, five island missions and a final blackout. On shore, you’ll follow a weather reading from a log file to a dashboard and work out why a station stopped getting policy updates. The game uses sample data. All you need to play is a browser.
 
-## Play locally
+## Play
 
-From the repository root, run the preview server with Python 3.
-
-```sh
-python3 tests/pages.py --serve
-```
-
-Open [English](http://127.0.0.1:8781/signal-harbor/?lang=en) or [Korean](http://127.0.0.1:8781/signal-harbor/?lang=ko). Serving the files over HTTP lets the browser load the radio clips. No build or Elastic credentials are required.
+Play in [English](https://munsik.github.io/signal-harbor/?lang=en) or [Korean](https://munsik.github.io/signal-harbor/?lang=ko). No sign-up or Elastic account is required.
 
 - Tap a lane or press **1**, **2** or **3** to steer. The same controls select an answer during a radio call.
 - Press **E** to throw the line or confirm an answer. **Space** boosts the boat and **P** pauses the game. Touch controls are on screen.
@@ -29,26 +23,17 @@ Open [English](http://127.0.0.1:8781/signal-harbor/?lang=en) or [Korean](http://
 
 The browser stores progress, language and sound settings locally. Saves stay with the browser profile and origin. A new host starts with a separate save. Korean narration is optional on devices with a local Korean voice. Otherwise you’ll hear English radio calls with Korean captions.
 
-## Publish on GitHub Pages
+## Run locally
 
-The entire game lives in [docs/](docs/). The entry point is [docs/index.html](docs/index.html). Assets use relative paths, and `.nojekyll` keeps the files static. The tests, artwork notes and audio tools live outside the published directory.
+From the repository root, run the preview server with Python 3.
 
-**Keep Pages disabled during private development.** A private repository can serve a public Pages site. Changing repository visibility and enabling Pages are separate steps.
+```sh
+python3 tests/pages.py --serve
+```
 
-1. Review the source and commit history before making the repository public.
-2. After the repository is public, open [Settings → Pages](https://github.com/Munsik/signal-harbor/settings/pages). Under **Build and deployment**, choose **Deploy from a branch**, select **main** and **/docs**, then **Save**.
-3. Wait for the Pages deployment to finish. Open the published site in a signed-out browser, try both languages, start a rescue and check the radio.
+Open [English](http://127.0.0.1:8781/signal-harbor/?lang=en) or [Korean](http://127.0.0.1:8781/signal-harbor/?lang=ko). Serving the files over HTTP lets the browser load the radio clips. No build step is required.
 
-Alternatively, after making the repository public, an administrator with an authenticated GitHub CLI can run `sh scripts/enable-pages.sh --enable` for step 2. Use `--check` to inspect the current settings. The script never changes visibility or replaces an existing Pages configuration.
-
-Future pushes to `main` update the published game. If you link to it from Engineering Notes, use the URLs below once the first deployment succeeds.
-
-| Language | Expected Pages URL |
-| --- | --- |
-| English | `https://munsik.github.io/signal-harbor/?lang=en` |
-| Korean | `https://munsik.github.io/signal-harbor/?lang=ko` |
-
-[GitHub Pages publishing sources](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) · [GitHub Pages API](https://docs.github.com/en/rest/pages/pages#create-a-github-pages-site)
+The live site is served by GitHub Pages from [docs/](docs/) on `main`, so every push to `main` updates the game. The entry point is [docs/index.html](docs/index.html). Assets use relative paths, and `.nojekyll` keeps the files static. Tests, artwork notes and audio tools live outside `docs/`.
 
 ## Check a change
 
