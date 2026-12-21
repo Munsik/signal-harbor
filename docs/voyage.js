@@ -98,7 +98,7 @@ function sail(g,dt,emit){
  let gain=e.type==='cell'?18:e.type==='gate'?9:5
  g.gap+=gain
  if(e.type==='cell')g.cool=0
- e.earned=(e.type==='gate'?200:e.type==='raft'?120:60)+Math.min(5,g.chain-1)*20
+ e.earned=(e.type==='gate'?200+(e.hard?150:0):e.type==='raft'?120:60)+Math.min(5,g.chain-1)*20
  if(e.locked)e.earned+=Math.floor(e.saved*15);g.points+=e.earned;emit('collect',e)
  }else if(e.type!=='cell'){
  g.chain=0

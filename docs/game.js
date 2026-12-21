@@ -24,13 +24,13 @@ const missions=[
 refs.push('troubleshoot/elasticsearch/red-yellow-cluster-status','deploy-manage/production-guidance/optimize-performance/indexing-speed','deploy-manage/distributed-architecture/clusters-nodes-shards')
 const docs=[1,2,3,4,5,6,8,7,7]
 const quizzes=[
- ['Kibana goes offline. Can Agent still send logs to a healthy Elasticsearch output?',['Yes','No'],0,'The dashboard is outside the ingest path.'],
- ['Where does Fleet store policy changes?',['On each ship','In Elasticsearch'],1,'Fleet Server tracks those changes in Elasticsearch.'],
+ ['Agent sends data straight to Elasticsearch. Is Kibana on that data path?',['Yes','No'],1,'The data path runs from Agent to Elasticsearch. Kibana reads the data from Elasticsearch.'],
+ ['Where does the Fleet UI save a new agent policy?',['In Kibana','In Elasticsearch'],1,'The Fleet UI saves the policy to a Fleet index in Elasticsearch. Fleet Server sends it to the agents.'],
  ['A pier now has direct access and needs no relay. Is Logstash mandatory?',['No','Yes'],0,'Agent can use the Elasticsearch output directly.'],
  ['An event arrived at 09:59 with @timestamp of 09:12. Does it appear in the last 15 minutes at 10:00?',['Yes','No'],1,'This view filters on event time, not arrival time.'],
  ['Which order finds the busiest pier reliably?',['LIMIT, then SORT','SORT, then LIMIT'],1,'Sort the complete set of groups before taking the top row.'],
  ['Every primary is assigned, but one requested replica is missing. What is the health status?',['Yellow','Red'],0,'Red means a primary is unassigned. Yellow means missing replicas only.'],
- ['Will twice as many nodes always double production throughput?',['Yes','No'],1,'Shard placement, disk speed and the workload affect real scaling. Benchmark your data.'],
+ ['A shard plan worked well in testing. Will it scale the same way in production?',['Yes','No'],1,'A strategy that works in one environment may not scale in another. Benchmark with production data.'],
  ['What operation makes indexed changes visible to search?',['Refresh','Snapshot'],0,'Snapshots back up data. Refresh opens new segments for search.'],
  ['For a new archive workload, how should you choose a refresh interval?',['Always pick 1s','Measure speed and search visibility'],1,'Test the workload against its freshness target before choosing an interval.']
 ]
@@ -263,7 +263,7 @@ function quiz(ans=-1){
  const [q,answers,correct,why]=quizzes[level]
  if(ans===correct){bonus|=1<<level;save('bonus',bonus);rank();beep()}
  let earned=(bonus>>level)&1
- $('quiz').innerHTML='<div class="eyebrow">'+(earned?'★ Radio star · 25 XP':'Optional radio call · +25 XP')+'</div><b>'+q+'</b>'+(earned?'<p class="good">'+answers[correct]+'. '+why+'</p>':'<div class="row">'+answers.map((v,i)=>'<button onclick="quiz('+i+')">'+v+'</button>').join('')+'</div>'+(ans>=0?'<p>'+why+' Try again.</p>':''))
+ $('quiz').innerHTML='<div class="eyebrow">'+(earned?'★ Radio star · 25 XP':'Optional radio call · +25 XP')+'</div><b>'+q+'</b>'+(earned?'<p class="good">'+answers[correct]+'. '+why+'</p>'+(typeof proofBox==='function'?proofBox(sideProof.quizzes[level][1],'https://www.elastic.co/docs/'+sideProof.quizzes[level][0]):''):'<div class="row">'+answers.map((v,i)=>'<button onclick="quiz('+i+')">'+v+'</button>').join('')+'</div>'+(ans>=0?'<p>'+why+' Try again.</p>':''))
 }
 function finish(){modal('Harbor Architect','<div class="reward row">'+icon(5,58)+xp()+' XP · 9/9 missions</div><p>All ships are home. You rebuilt the data path, investigated a storm and kept the harbor online.</p><br><p>Radio stars · '+((xp()-900)/25)+' / 9. Replay any mission to earn missed stars.</p><br>'+link(5,'Try ES|QL with real sample data')+'<button class="primary" onclick="arcade()">Enter Storm Run</button>')}
 function burst(x,y,big){

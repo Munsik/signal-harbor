@@ -207,7 +207,7 @@ function renderSail(force=false){
  if(g.lastGate!==gate){
  $('hintKeys').textContent=T('Tap an answer · Auto-lock at 0','답을 고르세요 · 0초에 자동 제출')
  g.lastGate=gate;alert.className='request'
- alert.innerHTML='<span></span><b aria-hidden="true" id="deadline"></b>';alert.firstChild.textContent=calls[gate.question][0]
+ alert.innerHTML='<span></span><b aria-hidden="true" id="deadline"></b>';alert.firstChild.textContent=(gate.hard?T('★ Hard call +150 · ','★ 고난도 +150 · '):'')+calls[gate.question][0]
  layer.innerHTML=gate.answers.map((n,i)=>'<button onclick="steer('+i+')" class="channel" style="top:'+((laneY(i)-8)/H*100)+'%"><kbd>'+(i+1)+'</kbd>'+n+'</button>').join('')
  }
  if(g.shownLane!==g.lane||g.shownGate!==gate){

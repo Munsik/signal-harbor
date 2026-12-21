@@ -141,7 +141,7 @@ function roster(){
  <div class="xpRail"><div style="width:${m.clears/15*100}%"></div></div>
  <p>${m.exp} XP · ${T('Stars','별')} ${m.medals} / 14</p>
  <small>${m.won?'Golden cutter equipped on every patrol.':T((next-m.clears)+' more '+(next-m.clears===1?'mission':'missions')+' until you make '+ranks[m.level+1]+'.','임무를 '+(next-m.clears)+'개 더 마치면 '+ranks[m.level+1]+' 계급으로 진급합니다.')}</small></div>
- ${m.won?'<button onclick="badgeSave()" class="primary">View captain badge · PNG</button>':''}
+ ${m.won?captainSummary()+'<button onclick="badgeSave()" class="primary">Make captain certificate</button>':'<button class="flat" onclick="callLog()">'+T('Call log','무전 도감')+' · '+bookStats().solved+' / '+callCount+'</button>'}
  <div class="bar"><b>Choose a call sign</b><span class="minor">Special skill</span></div>
  ${specialties.map(([name,title,desc,color],i)=>`<button class="persona ${active===i?'chosen':''}" style="--paint:${color}" aria-pressed="${i===active}" onclick="choosePilot(${i})"><i>${name.slice(0,1)}</i><span><b>${name} · ${ko?['보호막','고속 충전','긴 구조줄'][i]:title}</b><small>${desc}</small></span></button>`).join('')}
  <details><summary>Rank upgrades · ${m.level}/5</summary>

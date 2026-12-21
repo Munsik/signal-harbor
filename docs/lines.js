@@ -446,8 +446,8 @@ const radioLines={
  ],
  "q54": [
   "Mira",
-  "The dashboard is down. Who still reads the log file?",
-  3.57
+  "Who reads the log file on the pier?",
+  2.21
  ],
  "q55": [
   "Mira",
@@ -608,5 +608,195 @@ const radioLines={
   "Rescue 2",
   "Winch ready! Wait for gold, then pull them in!",
   3.0
+ ],
+ "q81": [
+  "Mira",
+  "Which indices should Kibana explore? What do we create?",
+  3.47
+ ],
+ "q82": [
+  "Mira",
+  "We need nginx logs. What goes into the agent policy?",
+  4.08
+ ],
+ "q83": [
+  "Mira",
+  "Put all the charts on one screen. What do we build?",
+  2.87
+ ],
+ "q84": [
+  "Mira",
+  "Forty agents, same settings. What do we assign?",
+  3.49
+ ],
+ "q85": [
+  "Mira",
+  "Can one agent join two policies at once?",
+  2.78
+ ],
+ "q86": [
+  "Mira",
+  "Which Logstash stage changes the events?",
+  2.92
+ ],
+ "q87": [
+  "Mira",
+  "Which Logstash stage can we leave out?",
+  2.77
+ ],
+ "q88": [
+  "Mira",
+  "The index is live. Which setting can we still change?",
+  3.2
+ ],
+ "q89": [
+  "Mira",
+  "When do we set the primary shard count?",
+  2.57
+ ],
+ "q90": [
+  "Mira",
+  "Back up the running cluster. What do we take?",
+  2.74
+ ],
+ "q91": [
+  "Mira",
+  "Where do the snapshots go?",
+  1.88
+ ],
+ "q92": [
+  "Mira",
+  "Which node role holds the shards?",
+  2.36
+ ],
+ "q93": [
+  "Mira",
+  "Latitude and longitude. Which field type?",
+  2.62
+ ],
+ "q94": [
+  "Mira",
+  "A new field shows up. What happens?",
+  2.43
+ ],
+ "q95": [
+  "Mira",
+  "A new string arrives. What mapping do we get?",
+  2.84
+ ],
+ "q96": [
+  "Mira",
+  "We need regular expressions. Which processor?",
+  2.98
+ ],
+ "q97": [
+  "Mira",
+  "Parse the time into the timestamp field.",
+  2.5
+ ],
+ "q98": [
+  "Mira",
+  "Change the field name. Which processor?",
+  2.54
+ ],
+ "q99": [
+  "Mira",
+  "Drop the debug field before indexing.",
+  2.4
+ ],
+ "q100": [
+  "Mira",
+  "Tag every document with env prod.",
+  2.27
+ ],
+ "q101": [
+  "Mira",
+  "Which node role runs the pipelines?",
+  2.3
+ ],
+ "q102": [
+  "Mira",
+  "Add a calculated column. Which command?",
+  2.61
+ ],
+ "q103": [
+  "Mira",
+  "Show only the port and the count.",
+  2.01
+ ],
+ "q104": [
+  "Mira",
+  "How does the query start?",
+  1.77
+ ],
+ "q105": [
+  "Mira",
+  "Remove the debug column.",
+  1.72
+ ],
+ "q106": [
+  "Mira",
+  "Filter without touching the score.",
+  2.2
+ ],
+ "q107": [
+  "Mira",
+  "Leave out the closed reports.",
+  1.97
+ ],
+ "q108": [
+  "Mira",
+  "Depths from ten to twenty. Which query?",
+  2.82
+ ],
+ "q109": [
+  "Mira",
+  "One name for all the log indices. What is it?",
+  2.77
+ ],
+ "q110": [
+  "Mira",
+  "The stream rolled over. What changed?",
+  2.48
+ ],
+ "q111": [
+  "Mira",
+  "Which phase removes old indices?",
+  2.45
+ ],
+ "q112": [
+  "Mira",
+  "Still writing and searching. Which phase?",
+  2.38
+ ],
+ "q113": [
+  "Mira",
+  "Count the reports for each port.",
+  2.1
+ ],
+ "q114": [
+  "Mira",
+  "Group the reports by hour.",
+  1.87
+ ],
+ "q115": [
+  "Mira",
+  "What's the average wind speed?",
+  1.95
+ ],
+ "q116": [
+  "Mira",
+  "Few writes, still searched. Which phase?",
+  2.5
+ ],
+ "q117": [
+  "Mira",
+  "Fewer primary shards on the old index.",
+  2.62
+ ],
+ "q118": [
+  "Mira",
+  "Fewer segments in each shard. Which action?",
+  2.73
  ]
 };

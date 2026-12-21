@@ -27,6 +27,7 @@ function switchLang(){
 $('language').textContent=T('한국어','English')
 $('mapRoute').textContent=T('Route','항로')
 $('pilotLog').textContent=T('Crew','대원')
+$('callLogNav').textContent=T('Calls','도감')
 
 
 if(!persistent){

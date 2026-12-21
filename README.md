@@ -18,7 +18,11 @@ Open [English](http://127.0.0.1:8781/signal-harbor/?lang=en) or [Korean](http://
 
 - Tap a lane or press **1**, **2** or **3** to steer. The same controls select an answer during a radio call.
 - Press **E** to throw the line or confirm an answer. **Space** boosts the boat and **P** pauses the game. Touch controls are on screen.
-- Choose **Training** for more time and a chance to review missed calls. Replaying a route brings new rescue objectives and different questions from a bank of 81 radio calls.
+- Choose **Training** for more time and a chance to review missed calls.
+- Each route draws its three radio calls from a bank of 119. The first trip asks one version of each of the route's three skills. On replays, a skill you missed comes back first as a different call, then calls you haven't seen, then the ones asked longest ago. Wrong options rotate too. Calls marked ★ are harder and pay 150 extra points.
+- **Call log** lists every call by topic: what you've found, what you've solved and where to look for the rest. **Today's watch** gives everyone the same five calls for the day on a 15-second clock, with a streak for consecutive days and a result you can copy.
+- Every answer, in the radio review, the call log and the island quizzes, shows the sentence from the official Elastic documentation that states it, with a link to the page.
+- After all 15 missions you can make a captain certificate with your name, accuracy, calls solved and progress per topic. Solving 60% of the bank raises the rank to Commodore, and solving every call makes it Admiral.
 
 The browser stores progress, language and sound settings locally. Saves stay with the browser profile and origin. A new host starts with a separate save. Korean narration is optional on devices with a local Korean voice. Otherwise you’ll hear English radio calls with Korean captions.
 
@@ -51,11 +55,12 @@ Run these checks from the repository root with Node.js 22 or later, Python 3.10 
 node tests/pairings.cjs
 node tests/campaign.cjs
 node tests/replays.cjs
+node tests/bank.cjs
 python3 tests/pages.py
 python3 tests/release.py
 ```
 
-These checks cover answer keys in both languages, progression, replay rewards, asset loading at the project path, artwork checksums and audio decoding. The two optional browser scripts in `tests/` require Playwright and Chrome.
+These checks cover answer keys in both languages, the official-doc quote for every call, how replays pick calls, Today's watch, progression, replay rewards, asset loading at the project path, artwork checksums and audio decoding. The two optional browser scripts in `tests/` require Playwright and Chrome.
 
 To create a single HTML file for a workshop, run `python3 offline.py signal-harbor-offline.html`. The game and audio are included. External documentation links still need a connection.
 
@@ -63,4 +68,4 @@ To create a single HTML file for a workshop, run `python3 offline.py signal-harb
 
 This is an independent learning project. Elastic does not issue a certification for completing the game. For product behavior, see the [Elastic documentation](https://www.elastic.co/docs/).
 
-The English voices were synthesized with [CMU Flite](https://github.com/festvox/flite). The rendering scripts are in [sound/](sound/). The map, island backdrops and drone were generated for this project. See [art/provenance.json](art/provenance.json) for the prompts and file checksums. Product names belong to their respective owners. See [Elastic’s trademark guidelines](https://www.elastic.co/legal/trademarks).
+The English voices were synthesized with [CMU Flite](https://github.com/festvox/flite). The rendering scripts are in [sound/](sound/). After adding calls to the bank, `python3 sound/mix.py --bank` renders only the new radio clips. The map, island backdrops and drone were generated for this project. See [art/provenance.json](art/provenance.json) for the prompts and file checksums. Product names belong to their respective owners. See [Elastic’s trademark guidelines](https://www.elastic.co/legal/trademarks).

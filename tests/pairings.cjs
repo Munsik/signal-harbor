@@ -22,7 +22,7 @@ function validate(){
  const lanes=['Elastic Agent','Elasticsearch','Kibana','Fleet Server','Logstash',ko?'최근 1시간':'Last hour','Yellow',ko?'B 노드':'Node B',ko?'refresh 간격 늘리기':'Refresh less often','keyword','text','date','dissect','convert','lowercase','WHERE t >= 70','BY zone','SORT n DESC','term','match','port.keyword','Fleet Server','Logstash','Elasticsearch','LIMIT 1','WHERE','Red']
  const shore=ko?['기상 로그 입력 비활성화','아직 temp_c 필드가 없다','keyword 필드','화면에 보이는 결과','Agent → Fleet Server']:['Disable the weather log input','temp_c does not exist yet','A keyword field','The results on screen','Agent to Fleet Server']
  const grid=[...(ko?['Agent 로그 입력 켜기','로그 입력 파일 경로','dissect로 분리','zone을 소문자로 변환']:['Enable an Elastic Agent log input','The file path in the log input','Dissect the message','Lowercase the zone']),'date','integer','WHERE temp_c >= 70','STATS n = COUNT(*) BY zone','Fleet Server','Elasticsearch']
- const extras=ko?['예','Elasticsearch에','아니요','아니요','SORT 다음 LIMIT','Yellow','아니요','Refresh','색인 속도와 검색 반영 시간 측정']:['Yes','In Elasticsearch','No','No','SORT, then LIMIT','Yellow','No','Refresh','Measure speed and search visibility']
+ const extras=ko?['아니요','Elasticsearch에','아니요','아니요','SORT 다음 LIMIT','Yellow','아니요','Refresh','색인 속도와 검색 반영 시간 측정']:['No','In Elasticsearch','No','No','SORT, then LIMIT','Yellow','No','Refresh','Measure speed and search visibility']
  assert.equal(calls.length,27);assert.equal(faults.length,10);assert.equal(quizzes.length,9)
  let total=0,deck=new Set()
  for(let q=0;q<27;q++){
@@ -93,10 +93,10 @@ function validate(){
  console.log(ko?'KO':'EN',total,'radio submissions,',cases,'blackout submissions, 15 island choices, 18 academy choices, 120 Rush waves, 640 saves OK')
 }
 for(let ko of [false,true]){
- const memory={},node={style:{},classList:{add:()=>{}}},empty=()=>{}
+ const memory={},node={style:{},classList:{add:()=>{}},insertAdjacentHTML:()=>{}},empty=()=>{}
  vm.runInNewContext(script+'\n;('+validate.toString()+')()',{
   assert,console,ko,read:k=>memory[k]||0,memory,unlocked:0,current:0,stars:0,bonus:0,level:0,state:{},page:'blitz',
   button:node,root:{querySelector:()=>node},dlg:{open:false,querySelectorAll:()=>[]},$:()=>node,task:empty,updateRace:empty,updateDrill:empty,
-  score:()=>0,save:empty,beep:empty,rank:empty,chime:empty,T:(a,b)=>ko?b:a
+  score:()=>0,save:empty,beep:empty,rank:empty,chime:empty,T:(a,b)=>ko?b:a,proofBox:()=>'',sideProof:{island:Array(5).fill(['','']),quizzes:Array(9).fill(['',''])}
  })
 }

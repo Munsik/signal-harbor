@@ -32,7 +32,7 @@ bank = table('lines.js')
 speech = table('field/voice.js')
 clips = {root/'radio'/(k+'.mp3') for k in bank} | {root/'field'/f'v{i}.mp3' for i in range(len(speech))}
 assert clips == set(root.rglob('*.mp3'))
-assert len(bank)==122 and len(speech)==14
+assert len(bank)==160 and len(speech)==14
 def decode(path):
     subprocess.run(['ffmpeg','-v','error','-xerror','-nostdin','-i',str(path),'-map','0:a:0','-f','null','-'],check=True)
 with ThreadPoolExecutor(max_workers=4) as pool:
