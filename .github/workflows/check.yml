@@ -20,6 +20,7 @@ jobs:
       - run: node tests/replays.cjs
       - run: node tests/bank.cjs
       - run: node tests/endless.cjs
+      - run: node tests/fun.cjs
       - run: npm install --no-save --no-package-lock --ignore-scripts --no-fund --no-audit jsdom@26.1.0
       - run: node tests/islands.cjs en
       - run: node tests/islands.cjs ko

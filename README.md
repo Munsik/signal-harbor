@@ -17,6 +17,9 @@ Play in [English](https://munsik.github.io/signal-harbor/?lang=en) or [Korean](h
 - **Call log** lists every call by topic: what you've found, what you've solved and where to look for the rest. Finishing a topic earns its medal. **Today's watch** gives everyone the same five calls for the day on a 15-second clock. Back-to-back correct answers raise a points multiplier up to ×2, a perfect five earns a bonus, and it keeps your best score, a streak for consecutive days and a result you can copy.
 - Every answer, in the radio review, the call log and the island quizzes, shows the sentence from the official Elastic documentation that states it, with a link to the page.
 - Clearing stage 1 opens **Open Sea**, an endless run with no harbor. Every leg brings a radio call from the whole bank, the water gets faster, and right or wrong answers move the wave a lot. It keeps your best score and longest run, and you can copy the result.
+- **Pearl trails** fill the water between events. They lead to the next raft and around the rocks. Pearls, rescues and right answers fill the fever bar, and a fever pulls in every pearl, doubles it and lets you smash through rocks. Swerve past a rock at the last moment for a close call bonus.
+- Every raft carries one of **20 passengers** with something to say, from an on-call engineer to a ship's cat. The passenger book keeps everyone you have met. Spend pearls at the **boatyard** on paint, wakes and a mascot for the bow.
+- In Open Sea, a **kraken** attacks every third leg. Dodge the marked lanes. A battery fires your cannon once and a right answer fires it twice. Three hits win.
 - Each of the five islands has three levels. The goal card shows what to build and how, a clock runs against a par time, and you earn up to three stars: clear the level, finish without mistakes or hints, and beat the par time. Clearing a level opens the next one. Level 2 and 3 add harder jobs: path patterns for the log input, longer pipelines with decoy processors, eight-field mappings, multi-step ES|QL queries and outage drills with a Logstash bridge. The route shows the stars you have for each island.
 - Keys work by physical position, so E, P, W, S and the number keys respond on a Korean layout or with any IME on.
 - After all 15 missions you can make a captain certificate with your name, accuracy, calls solved and progress per topic. Solving 60% of the bank raises the rank to Commodore, and solving every call makes it Admiral. The closing screen and the About window link to [Engineering Notes](https://munsik.github.io/engineering-notes/en/elastic/) for players who want to go deeper.
@@ -45,6 +48,7 @@ node tests/campaign.cjs
 node tests/replays.cjs
 node tests/bank.cjs
 node tests/endless.cjs
+node tests/fun.cjs
 node tests/islands.cjs      # needs jsdom: npm install --no-save jsdom
 python3 tests/pages.py
 python3 tests/release.py

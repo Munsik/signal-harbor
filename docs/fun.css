@@ -1,0 +1,45 @@
+.pearl{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 22%,#ffe4ef 45%,#e6a9c4);vertical-align:-.06em;flex-shrink:0}
+#funHud{position:absolute;left:50%;top:3%;display:flex;gap:10px;align-items:center;padding:6px 11px;border-radius:9px;background:#091932eb;border:1px solid #adc2dc60;font:bold clamp(13px,1.2vw,17px) monospace;pointer-events:none}
+#funHud span{display:flex;align-items:center;gap:6px;min-width:3.2em}
+#feverBar{position:relative;width:clamp(76px,10vw,140px);height:1.35em;border-radius:6px;background:#2a3b5c;overflow:hidden}
+#feverBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff8a5c,#ffcf4f);transition:width .15s linear}
+#feverBar em{position:absolute;inset:0;display:grid;place-items:center;font:900 .74em/1 'Trebuchet MS',sans-serif;letter-spacing:.08em;color:#fff;text-shadow:0 1px 2px #1a1030}
+#race.feverOn{border-color:#ffd45e!important;box-shadow:0 0 30px #ffb33c80!important}
+.feverOn #feverBar i{background:linear-gradient(90deg,#ff6fae,#ffd45e,#7df0c8)}
+#shout{position:absolute;left:1.5%;width:35%;display:flex;gap:9px;align-items:center;transform:translateY(calc(-100% - 58px));padding:8px 10px;border-radius:11px;border:2px solid #9fc0e2;background:#0b1d38f5;pointer-events:none;animation:shoutIn .22s ease-out}
+#shout.below{transform:translateY(34px)}
+#shout img,.crewBook img,.faces img{image-rendering:pixelated;border-radius:7px;flex-shrink:0}
+#shout img{width:clamp(38px,4.2vw,56px)}
+#shout b{display:block;font-size:14px;color:var(--gold)}#shout em{font:bold 12px monospace;color:var(--mint)}
+#shout span{display:block;font-size:14px;line-height:1.35;color:#fff}
+#shout.tier1{border-color:#c79bff}#shout.tier2{border-color:#ffd45e;box-shadow:0 0 22px #ffd45e90}
+@keyframes shoutIn{from{opacity:0}}
+.toast.kraken{background:#c98be8;box-shadow:0 4px #6c2390,0 0 0 3px #152640}
+.yardRow{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between}
+.loot{display:grid;gap:8px;background:#0c1c32;border:1px solid #304663;border-radius:10px;padding:10px 12px}
+.lootLine{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:var(--dim)}.lootLine b{font-size:20px;color:#fff}
+.faces{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.faces img{width:34px}.faces span{color:var(--mint);font:bold 13px monospace}
+.yardTop{display:flex;align-items:center;justify-content:space-between;gap:14px}.yardTop canvas{width:min(330px,68%);border-radius:10px}.yardTop b{font-size:24px}
+.yardNote{margin:10px 0 0;font-size:15px}
+.yard h3{margin:16px 0 8px;font-size:16px}
+.yardItems{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.yardItems button{flex-direction:column;gap:4px;padding:10px 6px;font-size:14px}.yardItems small{color:var(--dim);font-size:13px}
+.yardItems .picked{border-color:var(--mint);background:#1d4d55}.yardItems .shut{background:#14253d}
+.swatch{width:34px;height:10px;border-radius:5px}
+.crewBook{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px}
+.crewBook>div{display:flex;gap:10px;padding:10px;border-radius:10px;background:#0e1c30;border:1px solid var(--line)}
+.crewBook .tier1{border-color:#8b66c4}.crewBook .tier2{border-color:#c79a3c}
+.crewBook img,.crewBook i{width:44px;height:44px;flex-shrink:0}
+.crewBook i{display:grid;place-items:center;border-radius:7px;background:#1c3050;color:#6d86a8;font:bold 22px monospace}
+.crewBook b{display:block;font-size:15px;line-height:1.3}.crewBook small{color:var(--dim);font-size:12px}.crewBook p{font-size:13px;line-height:1.4;margin-top:3px}
+.crewBook .unmet b{color:#7f95b2}
+@media(min-width:581px) and (max-width:1180px){#funHud{gap:6px;padding:6px 8px;font-size:13px}#funHud span{min-width:2.8em;gap:4px}#feverBar{width:58px}}
+/* While sailing on a phone, notices stay clear of the alert strip and the sea. */
+@media(max-width:880px){body:has(#race.underway) .toast{top:auto;bottom:18px;font-size:14px}}
+@media(max-width:580px){
+ #funHud{gap:6px;padding:3px 6px;font-size:12px;left:auto;right:2%;top:2.5%}#funHud span{gap:4px;min-width:2.8em}#feverBar{width:62px}
+ #shout{width:56%;padding:5px 6px;gap:6px;transform:translateY(calc(-100% - 27px))}#shout.below{transform:translateY(16px)}
+ #shout img{width:30px}#shout b,#shout span{font-size:12px;line-height:1.25}#shout em{font-size:11px}
+ .yardItems{grid-template-columns:repeat(2,1fr)}.crewBook{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){#shout{animation:none}#feverBar i{transition:none}}
