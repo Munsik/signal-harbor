@@ -36,7 +36,7 @@ for(let i=0;i<5;i++){
  assert.ok(choice>=0);await tap('repair:'+choice)
 }
 await p.getByText('All stations are back online').waitFor()
-await tap('map');await p.reload();assert.match(await p.locator('#chart').innerText(),/1625 XP/)
+await p.locator('#modal [data-a="map"]').last().click();await p.reload();assert.match(await p.locator('#chart').innerText(),/1625 XP/)
 await p.setViewportSize({width:390,height:844})
 for(let i=0;i<5;i++){
  await p.locator('.ports button').nth(i).click()
