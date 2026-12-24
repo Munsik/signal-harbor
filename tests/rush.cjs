@@ -19,7 +19,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  }
  await p.getByText('All waves cleared!').waitFor({timeout:8000});
  assert.match(await p.locator('#arena').innerText(),/12 \/ 12 matching/);
- await p.setViewportSize({width:390,height:844});await p.locator('#modal [data-a="rush"]').click();await p.locator('[data-a="lane:2"]').click();
+ await p.setViewportSize({width:390,height:844});await p.locator('[data-a="rush"]:visible').click();await p.locator('[data-a="lane:2"]').click();
  if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/m-rush.jpg',fullPage:true});assert.deepEqual(errors,[]);
  console.log('Rush PASS')
  }finally{await browser.close()}
