@@ -13,7 +13,9 @@ def js(m):
     src=(root/m[1]).read_text()
     if m[1]=='dispatch.js':
         bank={p.stem:data(p) for p in (root/'radio').glob('*.mp3')}
-        src='const offlineRadio='+json.dumps(bank)+';\n'+src.replace("fetch('radio/'+k+'.mp3')","fetch(offlineRadio[k])")
+        # Decode in place. A host page may block fetch, even for data that is already here.
+        unpack='const offlineClip=u=>Promise.resolve({ok:true,arrayBuffer:()=>Uint8Array.from(atob(u.split(",")[1]),x=>x.charCodeAt(0)).buffer});\n'
+        src='const offlineRadio='+json.dumps(bank)+';\n'+unpack+src.replace("fetch('radio/'+k+'.mp3')","offlineClip(offlineRadio[k])")
     if m[1]=='field/quest.js':
         field={p.stem[1:]:data(p) for p in (root/'field').glob('v*.mp3')}
         src='const offlineSpeech='+json.dumps(field)+';\n'+src.replace("'field/v'+id+'.mp3'","offlineSpeech[id]").replace('field/pip.png',data(root/'field/pip.png'))
