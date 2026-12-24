@@ -19,6 +19,8 @@ html = (root/'index.html').read_text()
 for src in re.findall(r'(?:src|href)="([^"]+)"',html):
     if not src.startswith(('https://','#','data:')):
         assert (root/src).is_file(), src
+share = re.search(r'property="og:image" content="https://munsik\.github\.io/signal-harbor/([^"]+)"', html)
+assert share and (root/share[1]).is_file(), 'share image'
 text = '\n'.join(f.read_text() for f in assets if f.suffix in ('.js','.html','.css'))
 for item in ('.m4a','Samantha','127.0.0.1','localhost','/Users/','/workspace/','-----BEGIN PRIVATE KEY','github_pat_', 'ghp_', 'sendBeacon(', 'XMLHttpRequest', 'gtag('):
     assert item not in text, item

@@ -20,5 +20,6 @@ def js(m):
     return '<script>'+src+'</script>'
 html=(root/'index.html').read_text()
 html=re.sub(r'<link rel="stylesheet" href="([^"]+)">',css,html)
+html=re.sub(r'(<link rel="icon"[^>]*href=")([^"]+)"',lambda m:m[1]+data(root/m[2])+'"',html)
 html=re.sub(r'<script src="([^"]+)"></script>',js,html)
 Path(sys.argv[1]).write_text(html)
