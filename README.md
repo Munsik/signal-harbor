@@ -26,10 +26,16 @@ Play in [English](https://munsik.github.io/signal-harbor/?lang=en) or [Korean](h
 - Every answer shows the sentence it is based on from the official Elastic documentation, with a link to the page.
 - **Call log** lists every call by topic and shows where to find the ones you're missing. Finish a topic to earn its medal.
 
+### Pearls and passengers
+
+- Follow the **pearl trails** to the next raft and around the rocks. Pearls, rescues and right answers fill the fever bar. In a fever, pearls fly to you and count double, and rocks can't stop you.
+- Every raft carries one of **20 passengers** with something to say. The passenger book keeps everyone you have met.
+- Spend pearls at the **boatyard** on paint, wakes and a mascot for the bow.
+
 ### Modes
 
 - **Today's watch** gives everyone the same five calls for the day, with 15 seconds for each. Answering in a row raises your score multiplier up to ×2.
-- **Open Sea** opens after stage 1. It is an endless run that gets faster, with a radio call on every leg.
+- **Open Sea** opens after stage 1. It is an endless run that gets faster, with a radio call on every leg. A **kraken** attacks every third leg. A battery fires your cannon once, a right answer fires it twice, and three hits win.
 - **Islands** have three levels each. You get one star for clearing a level, one for finishing without mistakes or hints and one for beating the par time. Levels 2 and 3 add longer pipelines, eight-field mappings, multi-step ES|QL queries and outage drills.
 - Finish all 15 missions to make a captain certificate with your name and results. Solving 60% of the bank makes you a Commodore, and solving every call makes you an Admiral.
 
@@ -59,6 +65,7 @@ node tests/campaign.cjs
 node tests/replays.cjs
 node tests/bank.cjs
 node tests/endless.cjs
+node tests/fun.cjs
 npm install --no-save jsdom@26.1.0    # used by the island test
 node tests/islands.cjs en
 node tests/islands.cjs ko

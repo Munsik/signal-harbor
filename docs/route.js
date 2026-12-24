@@ -57,7 +57,7 @@ function stageStrip(i){
 }
 function goStage(i=nextStage()){
  if(!window.atSea)expeditionExit()
- history.replaceState(null,'',location.pathname+location.search)
+ setAddress(location.pathname+location.search)
  launchMenu(i)
 }
 function proceed(i){

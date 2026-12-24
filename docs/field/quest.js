@@ -48,7 +48,7 @@ function cleanup(){
  cancelAnimationFrame(raf);clearTimeout(pending);clearInterval(clockTimer);haltGuide();speech?.pause();keys={};hideModal();pauseWave();if(window.atSea)leaveSea()
 }
 function legacy(what){
- cleanup();page='legacy';root.hidden=true;document.body.className='';history.replaceState(null,'','#harbor');
+ cleanup();page='legacy';root.hidden=true;document.body.className='';setAddress('#harbor');
  $('training').hidden=false;if(what==='storm')arcade();else start(Math.min(progress,8))
 }
 function shell(html){
@@ -133,7 +133,7 @@ function process(doc,order=[0,1,2]){
  return d
 }
 function enter(i,lv){
- cleanup();page='field';current=i;history.replaceState(null,'','#'+slug[i]);state={mistakes:0,hints:0,finished:false,level:Math.max(1,Math.min(levelOf(i),lv||levelOf(i)))};
+ cleanup();page='field';current=i;setAddress('#'+slug[i]);state={mistakes:0,hints:0,finished:false,level:Math.max(1,Math.min(levelOf(i),lv||levelOf(i)))};
  state.visit=read('isleVisit'+i,99999)
  save('isleVisit'+i,state.visit+1)
  if((i===3||i===0)&&state.visit>0){
@@ -584,7 +584,7 @@ const rules=[
  ['zone == "east" AND temp_c >= 70',T('East and at least 70°C','동쪽 구역의 70°C 이상 기록'),x=>x.zone==='east'&&x.t>=70]
 ];
 function runRush(){
- cleanup();page='rush';history.replaceState(null,'','#rush');
+ cleanup();page='rush';setAddress('#rush');
  state={n:0,lives:3,pts:0,streak:0,best:0,hits:0,lane:1,clock:0,last:performance.now(),paused:false,finished:false};
  shell(`<div class="qrow introline"><div><div class="label">Arcade · ES|QL</div><h1>Signal Rush</h1></div>${B('Pause','pauseRush','','id="stopRush"')}</div>
  <div class="room"><div class="lift" id="arena"><div class="qrow rushStatus"><b id="wav"></b><b class="golden" id="hearts"></b><b id="points"></b></div>
@@ -656,7 +656,7 @@ function pauseRush(){
 }
 
 function blitz(){
- cleanup();page='blitz';history.replaceState(null,'','#blackout');
+ cleanup();page='blitz';setAddress('#blackout');
  const last=read('lastFaults',32),code=last?((last-1)^(1+Math.floor(Math.random()*31))):Math.floor(Math.random()*32)
  save('lastFaults',code+1)
  state={deck:shuffle(Array.from({length:5},(_,i)=>faults[2*i+((code>>i)&1)])),t:60,lives:3,n:0,feedback:'Restore each system. Every second saved is worth 10 points.',ts:performance.now()};

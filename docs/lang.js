@@ -1,6 +1,15 @@
+// Some hosts show the single-file copy in a frame with no address of its own. The address bar is optional there,
+// so a refused update must never stop the game. The tab's name carries the language over a reload instead.
+const framed=location.protocol==='about:'
+function setAddress(url,state=null){try{history.replaceState(state,'',url)}catch{}}
+const carried=(()=>{
+ if(!framed)return {}
+ try{return JSON.parse(window.name).signalHarbor||{}}catch{return {}}
+})()
 const ko=(()=>{
  const forced=new URL(location.href).searchParams.get('lang')
  if(['ko','en'].includes(forced))return forced==='ko'
+ if(carried.lang)return carried.lang==='ko'
  try{let s=localStorage.getItem(key+'lang');if(s)return s==='ko'}catch{}
  return /^ko/i.test(navigator.language)
 })()
@@ -9,6 +18,7 @@ document.documentElement.lang=T('en','ko')
 function switchLang(){
  const lang=T('ko','en')
  try{localStorage.setItem(key+'lang',lang)}catch{}
+ if(framed){window.name=JSON.stringify({signalHarbor:{lang,scores:persistent?null:{...sessionScores}}});location.reload();return}
  const url=new URL(location.href)
  url.searchParams.set('lang',lang)
  if(window.atSea&&ride){
@@ -18,7 +28,7 @@ function switchLang(){
  if(!persistent){
   const copy={}
   for(const [name,value] of Object.entries(sessionScores))if(Number.isFinite(value))copy[name]=value
-  history.replaceState({harborScores:copy},'',url)
+  setAddress(url,{harborScores:copy})
   location.reload()
   return
  }
@@ -31,7 +41,7 @@ $('callLogNav').textContent=T('Calls','도감')
 
 
 if(!persistent){
- const snapshot=history.state?.harborScores||{}
+ const snapshot=history.state?.harborScores||carried.scores||{}
  for(const [name,value] of Object.entries(snapshot))if(/^[a-zA-Z0-9]+$/.test(name)&&Number.isFinite(value))sessionScores[name]=value
  progress=read('done',9);bonus=read('bonus',511);high=read('best',1e9)
 }
