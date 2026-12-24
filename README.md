@@ -1,6 +1,8 @@
+**English** · [한국어](README.ko.md)
+
 # Signal Harbor
 
-[한국어로 읽기](README.ko.md)
+![A rescue boat steers between lanes as a wave closes in behind it](docs/share.jpg)
 
 A ferry has broken up on the reef. Steer toward the orange rafts, answer calls from the harbor and get the crew back before the wave catches you.
 
@@ -10,18 +12,30 @@ Signal Harbor is a browser game for learning the Elastic Stack. A single campaig
 
 Play in [English](https://munsik.github.io/signal-harbor/?lang=en) or [Korean](https://munsik.github.io/signal-harbor/?lang=ko). No sign-up or Elastic account is required.
 
-- Tap a lane or press **1**, **2** or **3** to steer. The same controls select an answer during a radio call.
-- Press **E** to throw the line or confirm an answer. **Space** boosts the boat and **P** pauses the game. Touch controls are on screen.
-- Choose **Training** for more time and a chance to review missed calls.
-- Each route draws its three radio calls from a bank of 119. The first trip asks one version of each of the route's three skills. On replays, a skill you missed comes back first as a different call, then calls you haven't seen, then the ones asked longest ago. Wrong options rotate too. A call you haven't seen before shows NEW, and calls marked ★ are harder and pay 150 extra points.
-- **Call log** lists every call by topic: what you've found, what you've solved and where to look for the rest. Finishing a topic earns its medal. **Today's watch** gives everyone the same five calls for the day on a 15-second clock. Back-to-back correct answers raise a points multiplier up to ×2, a perfect five earns a bonus, and it keeps your best score, a streak for consecutive days and a result you can copy.
-- Every answer, in the radio review, the call log and the island quizzes, shows the sentence from the official Elastic documentation that states it, with a link to the page.
-- Clearing stage 1 opens **Open Sea**, an endless run with no harbor. Every leg brings a radio call from the whole bank, the water gets faster, and right or wrong answers move the wave a lot. It keeps your best score and longest run, and you can copy the result.
-- Each of the five islands has three levels. The goal card shows what to build and how, a clock runs against a par time, and you earn up to three stars: clear the level, finish without mistakes or hints, and beat the par time. Clearing a level opens the next one. Level 2 and 3 add harder jobs: path patterns for the log input, longer pipelines with decoy processors, eight-field mappings, multi-step ES|QL queries and outage drills with a Logstash bridge. The route shows the stars you have for each island.
-- Keys work by physical position, so E, P, W, S and the number keys respond on a Korean layout or with any IME on.
-- After all 15 missions you can make a captain certificate with your name, accuracy, calls solved and progress per topic. Solving 60% of the bank raises the rank to Commodore, and solving every call makes it Admiral. The closing screen and the About window link to [Engineering Notes](https://munsik.github.io/engineering-notes/en/elastic/) for players who want to go deeper.
+### Controls
 
-The browser stores progress, language and sound settings locally. Saves stay with the browser profile and origin. A new host starts with a separate save. Korean narration is optional on devices with a local Korean voice. Otherwise you’ll hear English radio calls with Korean captions.
+- Tap a lane or press **1**, **2** or **3** to steer. Use the same keys to pick an answer during a radio call.
+- Press **E** to throw the line or confirm an answer, **Space** to boost and **P** to pause. Touch devices show buttons on screen.
+- The keys go by position on the keyboard, so they also work on a Korean layout or with an IME on.
+- Choose **Training** for more time and a review of the calls you missed.
+
+### Radio calls
+
+- Each route asks three calls from a bank of 119. When you replay a route, the skills you missed come first, then calls you haven't seen.
+- **NEW** marks a call you haven't had before. Calls marked ★ are harder and pay 150 extra points.
+- Every answer shows the sentence it is based on from the official Elastic documentation, with a link to the page.
+- **Call log** lists every call by topic and shows where to find the ones you're missing. Finish a topic to earn its medal.
+
+### Modes
+
+- **Today's watch** gives everyone the same five calls for the day, with 15 seconds for each. Answering in a row raises your score multiplier up to ×2.
+- **Open Sea** opens after stage 1. It is an endless run that gets faster, with a radio call on every leg.
+- **Islands** have three levels each. You get one star for clearing a level, one for finishing without mistakes or hints and one for beating the par time. Levels 2 and 3 add longer pipelines, eight-field mappings, multi-step ES|QL queries and outage drills.
+- Finish all 15 missions to make a captain certificate with your name and results. Solving 60% of the bank makes you a Commodore, and solving every call makes you an Admiral.
+
+To go deeper into a topic, follow the links to [Engineering Notes](https://munsik.github.io/engineering-notes/en/elastic/) in the closing screen and the About window.
+
+Progress, language and sound settings are saved in your browser. They don’t carry over to another browser or address. Radio calls are in English, with captions when you play in Korean. If your device has a Korean voice installed, you can turn on Korean narration in the About window.
 
 ## Run locally
 
@@ -45,12 +59,14 @@ node tests/campaign.cjs
 node tests/replays.cjs
 node tests/bank.cjs
 node tests/endless.cjs
-node tests/islands.cjs      # needs jsdom: npm install --no-save jsdom
+npm install --no-save jsdom@26.1.0    # used by the island test
+node tests/islands.cjs en
+node tests/islands.cjs ko
 python3 tests/pages.py
 python3 tests/release.py
 ```
 
-These checks cover answer keys in both languages, the official-doc quote for every call, every island level played through the page, how replays pick calls, Today's watch, progression, replay rewards, asset loading at the project path, artwork checksums and audio decoding. The two optional browser scripts in `tests/` require Playwright and Chrome.
+They check the answers in both languages, the documentation quote for every call, all 15 island levels, the order of calls on replays, Today's watch, progression and rewards, asset loading, artwork checksums and audio files. The browser tests `field.cjs` and `rush.cjs` need Playwright and Chrome.
 
 To create a single HTML file for a workshop, run `python3 offline.py signal-harbor-offline.html`. The game and audio are included. External documentation links still need a connection.
 
