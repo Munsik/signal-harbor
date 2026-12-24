@@ -1,0 +1,61 @@
+name: Check the game
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/pairings.cjs
+      - run: node tests/campaign.cjs
+      - run: node tests/replays.cjs
+      - run: node tests/bank.cjs
+      - run: node tests/endless.cjs
+      - run: npm install --no-save --no-package-lock --ignore-scripts --no-fund --no-audit jsdom@26.1.0
+      - run: node tests/islands.cjs en
+      - run: node tests/islands.cjs ko
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: python3 tests/pages.py
+      - run: python3 tests/release.py
+      - run: python3 offline.py signal-harbor-offline.html
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock --ignore-scripts --no-fund --no-audit playwright@1.66.1
+      - name: Play the islands and Storm Run in Chrome at desktop and phone widths
+        run: |
+          python3 tests/pages.py --serve > "$RUNNER_TEMP/server.log" 2>&1 &
+          for i in $(seq 20); do curl -sf http://127.0.0.1:8781/signal-harbor/ > /dev/null && break; sleep 0.5; done
+          mkdir -p "$RUNNER_TEMP/shots"
+          status=0
+          SHOTS="$RUNNER_TEMP/shots" node tests/field.cjs http://127.0.0.1:8781/signal-harbor/ || status=1
+          SHOTS="$RUNNER_TEMP/shots" node tests/rush.cjs http://127.0.0.1:8781/signal-harbor/ || status=1
+          exit $status
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: game-screens
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: ignore
+          retention-days: 7
